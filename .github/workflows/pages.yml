@@ -1,0 +1,37 @@
+name: Publish Survey Review Queue
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '23 2,14,18,22 * * *'
+concurrency:
+  group: survey-review-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p dist && cp site/index.html dist/index.html
+      - name: Fetch and validate county status
+        run: |
+          set -o pipefail
+          curl --fail --silent --show-error --connect-timeout 8 --max-time 25 --max-filesize 1000000 --retry 2 'https://ext-web.yamhillcounty.gov/Roads/status.php' | python3 scripts/snapshot.py dist/county-status.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{steps.deployment.outputs.page_url}}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
