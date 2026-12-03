@@ -10,6 +10,7 @@ TITLES = ('Review received digital', 'Review received physical', 'Receive receiv
  'Review to Co. Surveyor', 'Review to Co Surveyor', 'Review sent to Co. Surveyor', 'Review sent to Co Surveyor',
  'Review send to Co. Surveyor', 'Review send to Co Surveyor', 'Sent to Co. Surveyor', 'Sent to Co Surveyor',
  'Mylars received', 'Mylar received', 'Mylars submitted / paid', 'Mylars to Planning', 'Mylar to Planning',
+  'Mylars to Public Work', 'Mylars to Public Works', 'Mylar to Public Work', 'Mylar to Public Works',
  'Mylar to Assessor', 'Mylars to Assessor', 'Filed')
 ACTIONS = {value.lower(): value for value in TITLES}
 

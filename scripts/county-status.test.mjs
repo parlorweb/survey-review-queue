@@ -129,3 +129,15 @@ test('timeout covers headers and slow response body', async () => {
     assert.ok(!Object.hasOwn(await r.json(),'fetchedAt'));
   }
 });
+
+test('scheduled and live parsers retain optional mylar handoffs only from approved action labels',async()=>{
+  const html=table(row('202601p',{action:'Mylars to Planning'})+
+    row('202602p',{action:'Mylars to Public Work'})+
+    row('202603p',{action:'Mylars to Public Works'}));
+  const checked=await handler({requestSource:async()=>response(html)})(req());
+  assert.equal(checked.status,200);
+  const live=await checked.json(), scheduled=parity(html);
+  assert.deepEqual(live.data,scheduled.data);
+  assert.equal(live.data.length,3);
+  assert.deepEqual(live.problems,[]);
+});

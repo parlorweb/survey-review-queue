@@ -30,7 +30,8 @@ function exercise() {
   record('10002','Filed Project','Review returned digital','11-18-2026',5),
   record('10002','Filed Project','Filed','11-20-2026',6),
   record('10003','Reopened Project','Review returned digital','11-18-2026',7),
-  record('10003','Reopened Project','Review received physical','11-20-2026',8)
+  record('10003','Reopened Project','Review received physical','11-20-2026',8),
+  record('10004','Public Works Parcel','Mylars to Public Work','12-02-2026',9)
  ]};
  const tags=Object.fromEntries(['weeklyOpen','weeklyClose','weeklyReport','weeklyReportTitle','weeklyContent','weeklyPrint','weeklyPrintSheet'].map(id=>[id,new Node()]));
  let resolve,printed=[];
@@ -43,6 +44,7 @@ test('weekly report shows and prints current returned projects with most recent 
  const {content,print,printed,reply}=exercise();
  assert.match(content.text,/Returned \/ waiting \(2\).*Pine Ridge.*10000.*Sample Surveyor.*Latest: Mylars received \(Dec 1, 2026\) · Returned Nov 13, 2026.*Cedar Ridge/);
  assert.doesNotMatch(content.text,/Filed Project/);
+ assert.match(content.text,/Mylar handoffs .*Public Works Parcel.*Mylars to Public Works .*Dec 2, 2026/);
  const waiting=content.children.find(n=>n.children[0]?.value==='Returned / waiting (2)');
  assert.doesNotMatch(waiting.text,/Reopened Project/);
  assert.equal(content.children[1].value,'Jump to Returned / waiting (2)');

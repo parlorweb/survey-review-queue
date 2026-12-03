@@ -86,3 +86,27 @@ assert.match(markup(tags.get('queue')),/Oak Ridge/);assert.doesNotMatch(markup(t
 assert.equal(req.filter(x=>x.url==='./county-status.json').length,1);
 console.log('Refresh exercised: initial snapshot, click/real route, success, unchanged, invalid/failed retention, filter and search.');
 
+
+const named=(plat,action,rawDate,client,line)=>({plat,action,rawDate,client,line,surveyor:'Sample Surveyor'});
+search.value='';search.events.input();
+click=button.events.click();
+reply(5,{...updated,fetchedAt:'2026-12-03T19:01:00Z',data:[...updated.data,
+ named('202604p','Mylars to Planning','12-01-2026','Signed only by Planning',12),
+ named('202605p','Mylars to Public Work','12-02-2026','Public Works handoff',13),
+ named('202601p','Mylars to Planning','12-03-2026','Oak Ridge',14),
+ named('202606p','Mylars to Public Works','12-01-2026','Reopened later',15),
+ named('202606p','Review received digital','12-02-2026','Reopened later',16),
+ named('202607p','Mylars to Planning','12-01-2026','Filed later',17),
+ named('202607p','Filed','12-02-2026','Filed later',18)
+]});
+await click;
+const bucket=tags.get('bucket');
+bucket.value='mylar-public-works';bucket.events.change();
+assert.equal(tags.get('handoffSection').open,true);
+assert.equal(metric('handoffBadge'),'1');
+assert.match(markup(tags.get('handoffQueue')),/Public Works handoff.*Dec 2, 2026.*Mylars to Public Works/);
+assert.doesNotMatch(markup(tags.get('handoffQueue')),/Reopened later/);
+bucket.value='mylar-planning';bucket.events.change();
+assert.equal(metric('handoffBadge'),'2');
+assert.doesNotMatch(markup(tags.get('handoffQueue')),/Filed later/);
+assert.equal(metric('nOverdue'),'1','a mylar handoff does not restart or close an active clock');

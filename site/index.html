@@ -372,7 +372,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <div class="controls">
   <label for="search">Search all queues<input type="search" id="search" placeholder="Plat #, project/client, or surveyor"></label>
   <button type="button" id="weeklyOpen" class="weekly-open">Weekly report</button>
-  <label for="bucket">Filter<select id="bucket"><option value="all">All queues</option><option value="overdue">Past due</option><option value="due">Due today</option><option value="soon">Due in 7 days (incl. today)</option><option value="inreview">New / in review</option><option value="routed">With County Surveyor</option><option value="open">Active reviews</option><option value="check">Needs a check</option><option value="returned">Returned / waiting</option></select></label>
+  <label for="bucket">Filter<select id="bucket"><option value="all">All queues</option><option value="overdue">Past due</option><option value="due">Due today</option><option value="soon">Due in 7 days (incl. today)</option><option value="inreview">New / in review</option><option value="routed">With County Surveyor</option><option value="open">Active reviews</option><option value="check">Needs a check</option><option value="returned">Returned / waiting</option><option value="mylar-planning">Mylars to Planning</option><option value="mylar-public-works">Mylars to Public Works</option></select></label>
  </div>
  <div class="grid">
   <section class="card" id="workingSection" aria-label="Working review queues">
@@ -388,6 +388,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    <div class="secondary-body"><p class="help">May be waiting for corrections or final mylar · No countdown</p>
    <p id="returnedCount" class="small" role="status"></p><p id="returnedEmpty" class="empty"></p>
    <div class="tablebox" id="returnedTablebox" role="region" aria-label="Returned reviews table" tabindex="0" hidden><table class="queue-table returned-table"><colgroup><col><col class="q-target"><col class="q-action"></colgroup><thead><tr><th scope="col">Project / Client<span class="sr-only">, plat number, and surveyor</span></th><th scope="col">Return date</th><th scope="col">Latest action</th></tr></thead><tbody id="returnedQueue"></tbody></table></div></div>
+  </details>
+  <details class="card secondary-queue returned-card" id="handoffSection" hidden>
+   <summary>Mylar handoffs <span id="handoffBadge" class="section-count">0</span></summary>
+   <div class="secondary-body"><p class="help">Optional handoffs recorded by the county. Not every project needs these steps.</p>
+   <p id="handoffCount" class="small" role="status"></p><p id="handoffEmpty" class="empty"></p>
+   <div class="tablebox" id="handoffTablebox" role="region" aria-label="Mylar handoffs table" tabindex="0" hidden><table class="queue-table returned-table"><colgroup><col><col class="q-target"><col class="q-action"></colgroup><thead><tr><th scope="col">Project / Client<span class="sr-only">, plat number, and surveyor</span></th><th scope="col">Handoff date</th><th scope="col">Sent to</th></tr></thead><tbody id="handoffQueue"></tbody></table></div></div>
   </details>
  </div>
  <div class="support">
@@ -429,6 +435,8 @@ function nameField(value){
 const RECEIPT=new Set(['review received digital','review received physical','receive received physical']);
 const RETURN=new Set(['review returned digital','review returned by mail','review returned physical','review return physical']);
 const ROUTED=new Set(['review to co. surveyor','review to co surveyor','review sent to co. surveyor','review sent to co surveyor','review send to co. surveyor','review send to co surveyor','sent to co. surveyor','sent to co surveyor']);
+const HANDOFF_LABELS={'mylar-planning':'Mylars to Planning','mylar-public-works':'Mylars to Public Works'};
+const handoffKey=action=>/^mylars? to planning$/.test(norm(action))?'mylar-planning':/^mylars? to public works?$/.test(norm(action))?'mylar-public-works':null;
 const WRAP=new Set(['mylars received','mylar received','mylars submitted / paid','mylars to planning','mylar to planning','mylar to assessor','mylars to assessor']);
 function classify(s){
  const a=norm(s);
@@ -436,7 +444,7 @@ function classify(s){
  if(RETURN.has(a))return 'return';
  if(a==='filed')return 'filed';
  if(ROUTED.has(a))return 'route';
- if(WRAP.has(a))return 'wrap';
+ if(WRAP.has(a)||handoffKey(a))return 'wrap';
  if(!a||/\b(?:review|receive)\b|\brecei\w*\b/i.test(a)||/\b(?:re[cv]\w+|retu\w+)\b.*\b(?:digit\w*|phys\w*|mail)\b/.test(a))return 'unknown';
  return 'other';
 }
@@ -502,6 +510,11 @@ function returnedRows(results){
  return results.filter(row=>row.state==='closed'&&row.close?.kind==='return')
   .sort((a,b)=>b.close.stamp-a.close.stamp||a.plat.localeCompare(b.plat,'en-US',{numeric:true}));
 }
+function handoffRows(results){
+ return results.filter(r=>r.close?.kind!=='filed'&&r.latest?.actions.some(handoffKey))
+  .map(r=>({...r,handoffs:[...new Set(r.latest.actions.map(handoffKey).filter(Boolean))]}))
+  .sort((a,b)=>b.latest.stamp-a.latest.stamp||a.plat.localeCompare(b.plat,'en-US',{numeric:true}));
+}
 const $=id=>document.getElementById(id);
 const el=(tag,value,cls)=>{const node=document.createElement(tag);if(value!==null)node.textContent=value;if(cls)node.className=cls;return node;};
 let working=null, feedRequest=null, currentDay=pacificDay();
@@ -541,7 +554,7 @@ function render(){
  const returned=returnedRows(model.results);
  const counts={nOpen:rows.filter(a=>open(a.state)).length,nOverdue:rows.filter(a=>a.state==='overdue').length,nDue:rows.filter(a=>a.state==='due').length,nSoon:rows.filter(a=>match(a,'soon')).length,nInReview:rows.filter(a=>match(a,'inreview')).length,nRouted:rows.filter(a=>match(a,'routed')).length,nReturned:returned.length,returnedBadge:returned.length,nCheck:rows.filter(a=>a.state==='check').length+model.rejected.length};
  for(const [k,n] of Object.entries(counts))if($(k))$(k).textContent=working?String(n):'—';
- const bucket=selected(),query=norm($('search').value);
+ const bucket=selected(),query=norm($('search').value),handoffFilter=Object.hasOwn(HANDOFF_LABELS,bucket);
  document.querySelectorAll('.score[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===bucket)));
  const visible=rows.filter(r=>match(r,bucket)&&matchesQuery(r,query));
  const stageFilter=Object.hasOwn(stageLabels,bucket);
@@ -550,7 +563,7 @@ function render(){
  $('queueHeading').textContent=stageFilter?stageLabels[bucket]:'Review deadlines';
  const attentionSection=$('attentionSection')??$('queueHeading')?.closest('section');
  if(attentionSection)attentionSection.hidden=['returned','upcoming','check','other'].includes(bucket);
- const workingSection=$('workingSection');if(workingSection)workingSection.hidden=bucket==='returned';
+ const workingSection=$('workingSection');if(workingSection)workingSection.hidden=bucket==='returned'||handoffFilter;
  $('empty').hidden=headerRows.length>0;
  $('empty').textContent=!working?'Waiting for the published county snapshot.':query||bucket!=='all'?'No reviews match this filter.':'Nothing overdue or due in the next 7 days.';
  $('tablebox').hidden=headerRows.length===0;
@@ -620,6 +633,15 @@ function render(){
   if(r.latest.stamp!==r.close.stamp)latest.append(el('small',' · '+date(r.latest.stamp),'muted'));
   tr.append(projectCell(r),el('td',date(r.close.stamp),'returned-date'),latest);return tr;
  }),query&&returned.length?'No returned reviews match this search.':'No returned reviews in the current feed.',['all','returned'].includes(bucket),!!query||bucket==='returned');
+ const handoffs=handoffRows(model.results);
+ const matchingHandoffs=handoffs.filter(r=>matchesQuery(r,query)&&(!handoffFilter||r.handoffs.includes(bucket)));
+ renderGroup('handoff',matchingHandoffs.map(r=>{
+  const tr=el('tr',null);
+  tr.append(projectCell(r),el('td',date(r.latest.stamp),'returned-date'),el('td',r.handoffs.map(key=>HANDOFF_LABELS[key]).join(' / '),'returned-action'));
+  return tr;
+ }),query?'No mylar handoffs match this search.':handoffFilter?'No current projects marked “'+HANDOFF_LABELS[bucket]+'”.':'No current mylar handoffs.',handoffFilter||(bucket==='all'&&matchingHandoffs.length>0),!!query||handoffFilter);
+ if(handoffFilter&&$('handoffSection'))$('handoffSection').open=true;
+ 
 }
 function feedText(text,error=false){
  const p=$('feedStatus');p.classList.toggle('alert',error);p.textContent=text;

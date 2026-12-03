@@ -27,6 +27,7 @@
   if(!source){content.append(el('p','No county results loaded yet. Check the county status and reopen the report.'));return;}
   const {results,rejected}=evaluate(source,today);
   const rows=workingRows(results);
+  const handoffs=handoffRows(results).map(r=>project(r,r.handoffs.map(key=>HANDOFF_LABELS[key]).join(' / ')+' ('+date(r.latest.stamp)+')'));
   const waiting=returnedRows(results).sort((a,b)=>b.latest.stamp-a.latest.stamp)
    .map(r=>project(r,'Latest: '+r.latest.actions.join(' / ')+' ('+date(r.latest.stamp)+')'+
     (r.latest.stamp!==r.close.stamp?' · Returned '+date(r.close.stamp):'')));
@@ -47,6 +48,7 @@
     ...rejected.map(issue=>({name:'Unassigned county row',detail:issue}))
    ],'No reviews flagged for a check.'),
    waitingSection);
+  if(handoffs.length)content.append(section('Mylar handoffs',handoffs,''));
   const done=el('div','Loading 30-day history…');
   content.append(done);
   try{
