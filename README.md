@@ -17,3 +17,7 @@ The page displays the successful check time in Pacific time, including on an unc
 ## Build locally
 
 Run `npm ci`, `npm test`, and `node scripts/test-refresh.mjs`. Copy `site/.` into `dist/`, pipe a county response to `node scripts/snapshot.mjs dist/county-status.json`, and serve `dist` over HTTP to inspect the fallback. The live endpoint only allows the public Pages origin. `npm run build:worker` bundles the Worker for its separate runtime; GitHub Pages cannot execute it. The Worker runtime must be redeployed from the matching parser and Worker files when those sources change. The legacy Python parser is retained as a regression reference. Never commit a generated snapshot or a private export.
+
+## Weekly report
+
+**Weekly report** opens a printable summary of past-due, due-today, due-soon and flagged reviews. Its rolling 30-day history is based on the scheduled county snapshots. An ID only enters the likely-completed section after it is absent from checks at least three hours apart; a reappearance removes that inference. Off-list does not mean verified filed. History starts when the ledger first runs and has no synthetic backfill. The workflow retains the minimal ID-and-time ledger in a rolling Actions artifact; public history contains only disappeared IDs and the first observed date. No client or surveyor names are retained in history.

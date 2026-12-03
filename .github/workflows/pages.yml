@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,6 +26,25 @@ jobs:
         run: |
           set -o pipefail
           curl --fail --silent --show-error --connect-timeout 8 --max-time 25 --max-filesize 1000000 --retry 2 'https://ext-web.yamhillcounty.gov/Roads/status.php' | node scripts/snapshot.mjs dist/county-status.json
+      - name: Advance weekly review history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          prior=-
+          artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=county-ledger&per_page=10" --jq '.artifacts | map(select(.expired == false)) | sort_by(.created_at) | last | .id // empty')
+          if [[ -n "$artifact" ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/previous-county-ledger.zip"
+            prior="$RUNNER_TEMP/previous-county-ledger.json"
+            unzip -p "$RUNNER_TEMP/previous-county-ledger.zip" county-ledger.json > "$prior"
+          fi
+          node scripts/weekly-history.mjs "$prior" dist/county-status.json "$RUNNER_TEMP/county-ledger.json" dist/weekly-history.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: county-ledger
+          path: ${{ runner.temp }}/county-ledger.json
+          retention-days: 35
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

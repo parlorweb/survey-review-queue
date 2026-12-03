@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; script-src 'unsafe-inline'; connect-src 'self' https://survey-queue-county-check.bakedoriole1.chatgpt.site; font-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta name="color-scheme" content="light"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://survey-queue-county-check.bakedoriole1.chatgpt.site; font-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Survey Review Queue</title>
 <style>
 :root{font:16px/1.42 Inter,system-ui,sans-serif;color:#101d26;background:#f7f4ed;--ink:#101d26;--quiet:#4e5e66;--line:#d9d8d0;--surface:#fffefa;--navy:#082838;--paper:#efebe1;--mono:"IBM Plex Mono",Consolas,monospace;--display:"Space Grotesk",Inter,system-ui,sans-serif}
@@ -334,6 +334,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 -->
 <link rel="stylesheet" href="field-atlas-wide.css">
+<link rel="stylesheet" href="weekly-report.css">
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
@@ -368,6 +369,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  </nav>
  <div class="controls">
   <label for="search">Search all queues<input type="search" id="search" placeholder="Plat #, project/client, or surveyor"></label>
+  <button type="button" id="weeklyOpen" class="weekly-open">Weekly report</button>
   <label for="bucket">Filter<select id="bucket"><option value="all">All queues</option><option value="overdue">Past due</option><option value="due">Due today</option><option value="soon">Due in 7 days (incl. today)</option><option value="inreview">New / in review</option><option value="routed">With County Surveyor</option><option value="open">Active reviews</option><option value="check">Needs a check</option><option value="returned">Returned / waiting</option></select></label>
  </div>
  <div class="grid">
@@ -391,6 +393,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  </div>
 </main>
 <footer class="wrap footer"><span>Public read-only view · Not an official county website</span><span>Office review targets · Pacific Time</span></footer>
+<dialog id="weeklyReport" aria-labelledby="weeklyReportTitle">
+ <div class="weekly-top"><h2 id="weeklyReportTitle">Weekly survey review report</h2>
+ <div class="weekly-actions"><button type="button" id="weeklyPrint">Print / save as PDF</button><button type="button" id="weeklyClose" autofocus>Close</button></div></div>
+ <div id="weeklyContent"></div>
+</dialog>
+<section id="weeklyPrintSheet" aria-hidden="true"></section>
 <script>
 'use strict';
 const PACIFIC='America/Los_Angeles', DAY=86400000;
@@ -671,4 +679,5 @@ async function loadScheduledSnapshot(){
 }
 $('refresh').addEventListener('click',refreshCounty);
 render();void loadScheduledSnapshot();
-</script></body></html>
+</script>
+<script src="weekly-report.js" defer></script></body></html>
