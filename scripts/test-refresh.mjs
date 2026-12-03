@@ -110,3 +110,27 @@ bucket.value='mylar-planning';bucket.events.change();
 assert.equal(metric('handoffBadge'),'2');
 assert.doesNotMatch(markup(tags.get('handoffQueue')),/Filed later/);
 assert.equal(metric('nOverdue'),'1','a mylar handoff does not restart or close an active clock');
+
+click=button.events.click();
+reply(6,{...first,fetchedAt:'2026-12-03T19:02:00Z',data:[
+ named('202406p','Unrecognized review action','04-03-2024','Sample Parcel',10),
+ named('202406p','Review returned digital','04-10-2024','Sample Parcel',11),
+ named('202406p','Mylars to Planning','09-18-2024','Sample Parcel',12),
+ named('202406p','Mylars to Assessors','07-27-2026','Sample Parcel',13),
+ named('202501p','Review received digital','11-01-2026','Open Review',14),
+ named('202501p','Mylars to Assessors','12-02-2026','Open Review',15),
+ named('202502p','Review returned digital','11-25-2026','Recent Flag',16),
+ named('202502p','Mylars to Assessors','11-27-2026','Recent Flag',17),
+ named('202502p','Unrecognized review action','11-29-2026','Recent Flag',18),
+ named('202503p','Review received digital','11-15-2026','Ambiguous Date',19),
+ named('202503p','Review returned digital','11-15-2026','Ambiguous Date',20),
+ named('202503p','Mylars to Assessors','11-16-2026','Ambiguous Date',21)
+]});
+await click;
+bucket.value='mylar-assessor';bucket.events.change();
+assert.match(markup(tags.get('handoffQueue')),/Sample Parcel.*Jul 27, 2026.*Waiting on Assessor.*Earlier handoff: Mylars to Planning \(Sep 18, 2024\).*Historical review flag/);
+assert.equal(metric('nOverdue'),'1','assessor handoff does not stop an active review');
+bucket.value='check';bucket.events.change();
+assert.doesNotMatch(markup(tags.get('checkQueue')),/Sample Parcel/);
+assert.match(markup(tags.get('checkQueue')),/Recent Flag/);
+assert.match(markup(tags.get('checkQueue')),/Ambiguous Date/);

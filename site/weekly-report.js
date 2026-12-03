@@ -16,6 +16,7 @@
   }
   part.append(list);return part;
  }
+ const historyText=r=>{const prior=priorHandoff(r);return prior?' · Earlier handoff: '+prior:'';};
  const project=(r,detail='')=>({name:r.client||r.plat,detail:[r.client?r.plat:'',r.surveyor,r.stage?stageLabels[r.stage]:'',detail].filter(Boolean).join(' · ')});
  let drawing=0;
  async function draw(){
@@ -27,10 +28,10 @@
   if(!source){content.append(el('p','No county results loaded yet. Check the county status and reopen the report.'));return;}
   const {results,rejected}=evaluate(source,today);
   const rows=workingRows(results);
-  const handoffs=handoffRows(results).map(r=>project(r,r.handoffs.map(key=>HANDOFF_LABELS[key]).join(' / ')+' ('+date(r.latest.stamp)+')'));
+  const handoffs=handoffRows(results).map(r=>project(r,r.handoffs.map(key=>HANDOFF_LABELS[key]).join(' / ')+' ('+date(r.latest.stamp)+')'+historyText(r)));
   const waiting=returnedRows(results).sort((a,b)=>b.latest.stamp-a.latest.stamp)
    .map(r=>project(r,'Latest: '+r.latest.actions.join(' / ')+' ('+date(r.latest.stamp)+')'+
-    (r.latest.stamp!==r.close.stamp?' · Returned '+date(r.close.stamp):'')));
+    (r.latest.stamp!==r.close.stamp?' · Returned '+date(r.close.stamp):'')+historyText(r)));
   const waitingSection=section('Returned / waiting',waiting,'No returned reviews in the current county queue.');
   const jump=el('button','Jump to Returned / waiting ('+waiting.length+')','weekly-jump');
   jump.type='button';
@@ -48,7 +49,7 @@
     ...rejected.map(issue=>({name:'Unassigned county row',detail:issue}))
    ],'No reviews flagged for a check.'),
    waitingSection);
-  if(handoffs.length)content.append(section('Mylar handoffs',handoffs,''));
+  if(handoffs.length)content.append(section('Filing prep',handoffs,''));
   const done=el('div','Loading 30-day history…');
   content.append(done);
   try{
