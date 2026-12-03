@@ -372,7 +372,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  </div>
  <div class="grid">
   <section class="card" id="workingSection" aria-label="Working review queues">
-   <div id="attentionSection"><div class="panel-heading"><svg class="ico" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#i-tripod"/></svg><div><h2 id="queueHeading">Needs attention</h2><p>Earliest targets first</p></div><p id="count" class="queue-count" role="status" hidden></p></div>
+   <div id="attentionSection"><div class="panel-heading"><svg class="ico" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#i-tripod"/></svg><div><h2 id="queueHeading">Review deadlines</h2><p>Earliest targets first</p></div><p id="count" class="queue-count" role="status" hidden></p></div>
    <p id="empty" class="empty"></p>
    <div class="tablebox" id="tablebox" role="region" aria-label="Review queue table" tabindex="0" hidden><table class="queue-table" role="table"><colgroup><col class="q-project"><col class="q-target"><col class="q-timing"><col class="q-stage"><col class="q-history"></colgroup><thead role="rowgroup"><tr role="row"><th scope="col">Project / Client<span class="sr-only">, plat number, and surveyor</span></th><th scope="col">Target date</th><th scope="col">Timing</th><th scope="col">Review stage</th><th scope="col"><span class="sr-only">Review history</span></th></tr></thead><tbody role="rowgroup" id="queue"></tbody></table></div></div>
    <details class="secondary-queue" id="laterSection"><summary>Active, later<span id="laterBadge" class="section-count"></span></summary><div class="secondary-body"><p id="laterCount" class="sr-only" role="status"></p><p id="laterEmpty" class="empty"></p><div class="tablebox" id="laterTablebox" role="region" aria-label="Active later reviews table" tabindex="0" hidden><table class="queue-table" role="table"><colgroup><col class="q-project"><col class="q-target"><col class="q-timing"><col class="q-stage"><col class="q-history"></colgroup><thead role="rowgroup"><tr role="row"><th scope="col">Project / Client<span class="sr-only">, plat number, and surveyor</span></th><th scope="col">Target date</th><th scope="col">Timing</th><th scope="col">Review stage</th><th scope="col"><span class="sr-only">Review history</span></th></tr></thead><tbody role="rowgroup" id="laterQueue"></tbody></table></div></div></details>
@@ -537,7 +537,7 @@ function render(){
  const stageFilter=Object.hasOwn(stageLabels,bucket);
  const rejections=(bucket==='check'||bucket==='all')&&!query?model.rejected:[];
  const headerRows=stageFilter?visible:visible.filter(r=>attention(r.state));
- $('queueHeading').textContent=stageFilter?stageLabels[bucket]:'Needs attention';
+ $('queueHeading').textContent=stageFilter?stageLabels[bucket]:'Review deadlines';
  const attentionSection=$('attentionSection')??$('queueHeading')?.closest('section');
  if(attentionSection)attentionSection.hidden=['returned','upcoming','check','other'].includes(bucket);
  const workingSection=$('workingSection');if(workingSection)workingSection.hidden=bucket==='returned';
