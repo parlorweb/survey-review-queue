@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 490">
+ <defs>
+  <path id="basin" vector-effect="non-scaling-stroke" d="M-153-14C-153-63-113-68-80-85c34-17 32-43 73-36 25 4 35 32 57 41 38 15 86-15 113 4 38 27-9 56-7 82 2 23 30 40 16 65-9 16-33 18-58 13C66 75 61 52 27 48c-22-2-34 22-60 27-43 9-66-16-83-32-22-21-37-27-37-57Z"/>
+  <g id="rings" fill="none">
+   <use href="#basin" transform="scale(.1)"/><use href="#basin" transform="scale(.19)"/><use href="#basin" transform="scale(.28)"/><use href="#basin" transform="scale(.37)"/><use href="#basin" transform="scale(.46)"/><use href="#basin" transform="scale(.55)"/><use href="#basin" transform="scale(.64)"/><use href="#basin" transform="scale(.73)"/><use href="#basin" transform="scale(.82)"/><use href="#basin" transform="scale(.91)"/><use href="#basin"/>
+  </g>
+ </defs>
+ <g stroke="#9eaf91" stroke-width=".74" opacity=".44">
+  <use href="#rings" transform="translate(5 150) rotate(44) scale(1.18 .8)"/>
+  <use href="#rings" transform="translate(765 150) rotate(44) scale(1.18 .8)"/>
+  <use href="#rings" transform="translate(330 39) rotate(-17) scale(1.22 1.02)"/>
+  <use href="#rings" transform="translate(330 529) rotate(-17) scale(1.22 1.02)"/>
+  <use href="#rings" transform="translate(248 304) rotate(-29) scale(.96 1.2)"/>
+  <use href="#rings" transform="translate(563 210) rotate(35) scale(.93 .82)"/>
+  <use href="#rings" transform="translate(582 423) rotate(3) scale(1.04 .68)"/>
+  <use href="#rings" transform="translate(582 -67) rotate(3) scale(1.04 .68)"/>
+  <use href="#rings" transform="translate(27 462) rotate(98) scale(.6 .52)"/>
+  <use href="#rings" transform="translate(787 462) rotate(98) scale(.6 .52)"/>
+  <use href="#rings" transform="translate(27 -28) rotate(98) scale(.6 .52)"/>
+  <use href="#rings" transform="translate(787 -28) rotate(98) scale(.6 .52)"/>
+ </g>
+</svg>

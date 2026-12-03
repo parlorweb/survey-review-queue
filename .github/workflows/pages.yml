@@ -15,11 +15,16 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir -p dist && cp site/index.html dist/index.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm test && node scripts/test-refresh.mjs
+      - run: mkdir -p dist && cp -R site/. dist/
       - name: Fetch and validate county status
         run: |
           set -o pipefail
-          curl --fail --silent --show-error --connect-timeout 8 --max-time 25 --max-filesize 1000000 --retry 2 'https://ext-web.yamhillcounty.gov/Roads/status.php' | python3 scripts/snapshot.py dist/county-status.json
+          curl --fail --silent --show-error --connect-timeout 8 --max-time 25 --max-filesize 1000000 --retry 2 'https://ext-web.yamhillcounty.gov/Roads/status.php' | node scripts/snapshot.mjs dist/county-status.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

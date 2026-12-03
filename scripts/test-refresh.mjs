@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+const html=await readFile(new URL('../site/index.html',import.meta.url),'utf8');
+const js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+class Tag {
+ constructor(tag='div'){this.tagName=tag.toUpperCase();this.childNodes=[];this.events={};this.attrs={};this.dataset={};this.value='';this.classList={toggle:(name,on)=>{this[name]=on;}};}
+ append(...n){this.childNodes.push(...n);}
+ replaceChildren(...n){this.childNodes=n;}
+ addEventListener(event,fn){this.events[event]=fn;}
+ setAttribute(k,v){this.attrs[k]=v;}
+ removeAttribute(k){delete this.attrs[k];}
+}
+const tags=new Map([...html.matchAll(/<([a-z0-9]+)[^>]*\bid="([^"]+)"/g)].map(([,tag,id])=>[id,new Tag(tag)]));
+const filters=['overdue','soon','inreview','routed','check'].map(filter=>{const tag=new Tag('button');tag.dataset.filter=filter;return tag;});
+const document={getElementById:id=>tags.get(id)??null,createElement:tag=>new Tag(tag),querySelectorAll:()=>filters};
+tags.get('bucket').value='all';
+class FrozenDate extends Date {constructor(...args){super(...(args.length?args:['2026-12-03T19:00:00Z']));}static now(){return +new FrozenDate();}}
+const req=[];
+const fetch=(url,options)=>new Promise((resolve,reject)=>req.push({url,options,resolve,reject}));
+const context=vm.createContext({document,window:{addEventListener(){}},location:{protocol:'https:'},Date:FrozenDate,Intl,fetch,AbortController,setTimeout,clearTimeout});
+vm.runInContext(js,context);
+const status=()=>tags.get('feedStatus').textContent;
+const metric=id=>tags.get(id).textContent;
+const markup=node=>[node.textContent,...node.childNodes.map(markup)].filter(Boolean).join(' ');
+const checkURL=vm.runInContext('COUNTY_CHECK',context);
+const button=tags.get('refresh');
+const reply=(i,value)=>req[i].resolve(new Response(JSON.stringify(value),{headers:{'Content-Type':'application/json'}}));
+const settle=()=>new Promise(resolve=>setImmediate(resolve));
+assert.equal(req[0].url,'./county-status.json');
+const first={fetchedAt:'2026-12-03T18:00:00Z',problems:[],data:[
+ {plat:'202601p',action:'Review received digital',rawDate:'11-01-2026',client:'Oak Ridge',surveyor:'Jane Example',line:2},
+ {plat:'202602p',action:'Review received physical',rawDate:'',client:'Hidden Creek',surveyor:'Alex Example',line:3}
+]};
+reply(0,first);await settle();
+assert.match(status(),/Scheduled snapshot.+10:00:00 AM Pacific/);
+assert.equal(metric('nOverdue'),'1');assert.equal(metric('nCheck'),'1');
+let click=button.events.click();
+assert.equal(status(),'Checking county status…');assert.equal(button.disabled,true);
+assert.equal(req[1].url,checkURL);assert.equal(req[1].options.credentials,'omit');assert.equal(req[1].options.cache,'no-store');assert.equal(req[1].options.redirect,'error');
+assert.equal(metric('nOverdue'),'1');
+const updated={...first,fetchedAt:'2026-12-03T19:00:01Z',data:[...first.data,{...first.data[0],action:'Review to Co. Surveyor',rawDate:'12-02-2026',line:4}]};
+reply(1,updated);await click;
+assert.match(status(),/^County checked at .+11:00:01 AM Pacific\.$/);
+assert.equal(metric('nInReview'),'0');assert.equal(metric('nRouted'),'1');
+assert.match(markup(tags.get('queue')),/Oak Ridge.*Jane Example.*With County Surveyor/);
+click=button.events.click();assert.equal(req[2].url,checkURL);
+reply(2,{...updated,fetchedAt:'2026-12-03T19:00:03Z'});await click;
+assert.match(status(),/11:00:03 AM Pacific — no changes\.$/);
+click=button.events.click();assert.equal(req[3].url,checkURL);
+req[3].resolve(new Response('Not available',{status:502}));await click;
+assert.match(status(),/Refresh failed.+11:00:03 AM Pacific/);assert.equal(metric('nRouted'),'1');
+assert.match(markup(tags.get('queue')),/Jane Example/);assert.equal(button.disabled,false);
+click=button.events.click();reply(4,{...updated,data:[]});await click;
+assert.match(status(),/Refresh failed.+11:00:03 AM Pacific/);assert.equal(metric('nCheck'),'1');
+filters[4].events.click();
+assert.equal(filters[4].attrs['aria-pressed'],'true');assert.equal(tags.get('checkSection').open,true);
+assert.match(markup(tags.get('checkQueue')),/202602p/);
+const search=tags.get('search');search.value='EXAMPLE Jane';search.events.input();
+assert.match(markup(tags.get('queue')),/Oak Ridge/);assert.doesNotMatch(markup(tags.get('checkQueue')),/202602p/);
+assert.equal(req.filter(x=>x.url==='./county-status.json').length,1);
+console.log('Refresh exercised: initial snapshot, click/real route, success, unchanged, invalid/failed retention, filter and search.');
+

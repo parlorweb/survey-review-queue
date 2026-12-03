@@ -1,0 +1,14 @@
+{
+  "name": "survey-review-queue",
+  "private": true,
+  "scripts": {
+    "build:worker": "esbuild worker/index.mjs --bundle --format=esm --platform=browser --target=es2022 --minify --outfile=dist-worker/index.js",
+    "test": "node --test scripts/*.test.mjs"
+  },
+  "dependencies": {
+    "htmlparser2": "10.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

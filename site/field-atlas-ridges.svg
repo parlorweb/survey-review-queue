@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 190" preserveAspectRatio="xMidYMid slice">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b1bec0"/><stop offset=".72" stop-color="#ebc69f"/><stop offset="1" stop-color="#f2dcb3"/></linearGradient>
+  <linearGradient id="far" x2="0" y2="1"><stop stop-color="#658b93"/><stop offset="1" stop-color="#a0b9ac"/></linearGradient>
+  <linearGradient id="middle" x2="0" y2="1"><stop stop-color="#527572"/><stop offset="1" stop-color="#345f54"/></linearGradient>
+  <linearGradient id="near" x2="0" y2="1"><stop stop-color="#55816a"/><stop offset="1" stop-color="#163e34"/></linearGradient>
+  <linearGradient id="mist"><stop stop-color="#e5d7bd" stop-opacity="0"/><stop offset=".53" stop-color="#f5e5ce" stop-opacity=".83"/><stop offset="1" stop-color="#e8dbc6" stop-opacity="0"/></linearGradient>
+  <pattern id="forest" width="26" height="17" patternUnits="userSpaceOnUse"><path d="m3 11 2-4 2 4zm9 5 3-7 3 7zm7-10 1-4 2 4z" fill="#154438" opacity=".34"/><path d="m3 15 2-4 2 4zm17-4 2-5 2 5z" fill="#9cab80" opacity=".2"/></pattern>
+  <path id="ridge" d="M0 157 40 150 68 156 94 131 112 136 137 123 164 133 185 113 204 113 223 103 245 108 268 100 285 101 307 91 335 77 348 82 364 70 373 73 393 61 404 68 424 68 441 59 453 65 469 62 486 73 510 72 531 87 568 88 595 98 613 97 643 113 672 109 693 120 719 122 748 140 780 133 804 147 830 148 850 139 869 146 896 140 911 148 935 117 963 114 972 106 999 102 1016 86 1043 95 1063 90 1092 108 1114 109 1164 128 1184 114 1204 122 1247 104 1280 106V190H0Z"/>
+  <path id="pine" d="M0 30 4 30 4 25 10 27 7 22 12 24 8 17 11 18 7 11 9 12 5 0 1 12 3 11-1 18 2 17-3 24 1 22-2 27 4 25v5z"/>
+  <path id="flow" d="M835 225c65-63 119-81 158-64 32 13 72-13 89-42 15-26 37-46 65-51 42-8 57-58 123-71"/>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h1280v190H0z"/>
+ <path fill="#e9d0ae" opacity=".6" d="M634 6c249 20 282-5 590 1l56 16v12c-100-17-161 3-268-6C849 16 768 29 634 6z"/>
+ <path fill="url(#far)" d="M0 140 92 122 139 120 198 98 220 89 240 90 276 77 289 82 312 77 340 63 355 68 375 57 395 60 453 37 479 46 505 39 542 42 596 30 628 42 645 36 670 45 708 27 729 33 764 18 796 26 845 43 864 33 884 30 927 41 961 32 1000 49 1038 39 1061 44 1093 43 1125 60 1164 47 1202 48 1234 38 1280 43V190H0Z"/>
+ <use href="#ridge" fill="url(#middle)"/>
+ <use href="#ridge" fill="url(#forest)" opacity=".55"/>
+ <path fill="url(#mist)" d="M402 133c99-8 107-33 191-29 66 4 117 31 194 21 54-7 67-24 131-21 40 1 54 14 115 12-29 24-101 13-153 28-77 22-107 10-162 1-59-9-119 8-174 4-45-3-83-10-142-16z"/>
+ <path fill="url(#mist)" opacity=".68" d="M537 161c47-5 111-26 168-21 64 6 97 24 180 11 55-9 96-14 150 2-33 4-74 7-125 19-85 19-175 9-234 5-43-3-91-8-139-16z"/>
+ <path id="slope" fill="url(#near)" d="M0 174 110 159 170 162 204 147 226 151 250 146 278 150 306 151 348 137 373 134 415 144 447 126 465 130 494 138 537 153 585 148 631 152 677 157 711 170 752 160 805 174 836 165 861 165 923 150 962 144 1010 155 1040 142 1070 155 1115 144 1150 138 1180 143 1223 115 1251 117 1280 103V190H0Z"/>
+ <use href="#slope" style="fill:url(#forest)"/>
+ <g fill="#1c4637">
+  <use href="#pine" transform="translate(395 118) scale(2.1)"/><use href="#pine" transform="translate(432 92) scale(2.8)"/><use href="#pine" transform="translate(453 118) scale(2)"/><use href="#pine" transform="translate(553 136) scale(1.7)"/><use href="#pine" transform="translate(588 145) scale(1.5)"/><use href="#pine" transform="translate(726 140) scale(1.8)"/><use href="#pine" transform="translate(772 145) scale(1.55)"/><use href="#pine" transform="translate(995 127) scale(1.9)"/><use href="#pine" transform="translate(1037 84) scale(3.45)"/><use href="#pine" transform="translate(1070 106) scale(2.65)"/><use href="#pine" transform="translate(1095 122) scale(2.2)"/><use href="#pine" transform="translate(1120 133) scale(1.9)"/><use href="#pine" transform="translate(1210 119) scale(2.4)"/><use href="#pine" transform="translate(1253 92) scale(3.3)"/>
+ </g>
+ <g fill="none" stroke="#efc772" stroke-width="1.15" opacity=".88"><use href="#flow"/><use href="#flow" x="12" y="11"/><use href="#flow" x="24" y="22"/><use href="#flow" x="36" y="33"/><use href="#flow" x="48" y="44"/><use href="#flow" x="60" y="55"/><use href="#flow" x="72" y="66"/></g>
+</svg>

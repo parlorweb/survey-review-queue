@@ -2,12 +2,18 @@
 
 A read-only dashboard derived from the county's public status page. It is not an official county website. Approximated 30-calendar-day office targets are not statutory deadlines. The private queue and Access are unchanged.
 
-This version does not accept manual imports. It includes the public record ID, recognized status, receipt date, surveyor and project/client label when present in the county's public Client Name column. The label is displayed and searchable alongside the record ID and surveyor. The snapshot excludes payment information, notes, credentials, and overrides. Do not add names from any private source. The workflow deploys generated snapshots as Pages artifacts, not Git commits. A failed import does not replace the last working deployment. A stale warning appears after 36 hours.
+This version does not accept manual imports. It includes the public record ID, recognized status, receipt date, surveyor and project/client label when present in the county's public Client Name column. The label is displayed and searchable alongside the record ID and surveyor. The snapshot excludes payment information, notes, credentials, and overrides. Do not add names from any private source. The workflow deploys generated snapshots as Pages artifacts, not Git commits. A failed import does not replace the last working deployment. The app loads the scheduled snapshot on open and flags it as stale after 36 hours.
 
 ## Deploy on GitHub Pages
 
 In this repository, go to **Settings → Pages → Build and deployment → Source → GitHub Actions**. Run **Publish Survey Review Queue** from the Actions tab for the first deployment. It then refreshes on the workflow schedule. The URL from the deployment can be opened without a GitHub account.
 
+## Live Refresh
+
+Refresh makes a new request to the deployed `GET /api/county-status` Worker. The Worker fetches the fixed public county page without credentials, redirects or a cache, and returns only the same sanitized fields used by the scheduled GitHub Pages snapshot. Both use `scripts/county-snapshot.mjs`. No county-side state is changed. The Worker sends CORS headers for the public GitHub Pages origin only. Never add credentials to this repo or to the browser.
+
+The page displays the successful check time in Pacific time, including on an unchanged result. A failed check keeps the previously displayed records and that check’s timestamp. If no live check has succeeded, the scheduled snapshot is still available independently of the Worker.
+
 ## Build locally
 
-Copy `site/index.html` to `dist/index.html` and run `python3 -m unittest discover -s scripts -p 'test_*.py'`. For live data, pipe the county's public status page HTML to `python3 scripts/snapshot.py dist/county-status.json` and serve `dist` through a local HTTP server. Never commit a generated snapshot or a private export.
+Run `npm ci`, `npm test`, and `node scripts/test-refresh.mjs`. Copy `site/.` into `dist/`, pipe a county response to `node scripts/snapshot.mjs dist/county-status.json`, and serve `dist` over HTTP to inspect the fallback. The live endpoint only allows the public Pages origin. `npm run build:worker` bundles the Worker for its separate runtime; GitHub Pages cannot execute it. The Worker runtime must be redeployed from the matching parser and Worker files when those sources change. The legacy Python parser is retained as a regression reference. Never commit a generated snapshot or a private export.
