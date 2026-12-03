@@ -28,3 +28,6 @@ button.weekly-open:hover{background:#eef4e9}
 
 
 .weekly-actions button:disabled{opacity:.55;cursor:wait}
+
+.weekly-jump{margin:0 0 12px;padding:5px 9px;border:1px solid #91a595;border-radius:6px;background:#f0f5ed;color:#214639;font:inherit;font-weight:700;cursor:pointer}
+@media print{.weekly-jump{display:none}}

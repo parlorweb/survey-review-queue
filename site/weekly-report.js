@@ -30,9 +30,15 @@
   const waiting=returnedRows(results).sort((a,b)=>b.latest.stamp-a.latest.stamp)
    .map(r=>project(r,'Latest: '+r.latest.actions.join(' / ')+' ('+date(r.latest.stamp)+')'+
     (r.latest.stamp!==r.close.stamp?' · Returned '+date(r.close.stamp):'')));
+  const waitingSection=section('Returned / waiting',waiting,'No returned reviews in the current county queue.');
+  const jump=el('button','Jump to Returned / waiting ('+waiting.length+')','weekly-jump');
+  jump.type='button';
+  waitingSection.tabIndex=-1;
+  jump.addEventListener('click',()=>{waitingSection.focus({preventScroll:true});waitingSection.scrollIntoView({block:'start'});});
   const dateRows=state=>rows.filter(r=>r.state===state).map(r=>project(r,'Target '+date(r.due)));
   content.append(
    el('p','Queue as of '+displayTime(source.fetchedAt)+'. Includes all projects, regardless of current filters.','weekly-meta'),
+   jump,
    section('Past due',dateRows('overdue'),'No past-due reviews.'),
    section('Due today',dateRows('due'),'Nothing due today.'),
    section('Coming up in the next 7 days',dateRows('soon'),'Nothing coming due in the next 7 days.'),
@@ -40,7 +46,7 @@
     ...rows.filter(r=>r.state==='check').map(r=>project(r,r.issues.join(' '))),
     ...rejected.map(issue=>({name:'Unassigned county row',detail:issue}))
    ],'No reviews flagged for a check.'),
-   section('Returned / waiting',waiting,'No returned reviews in the current county queue.'));
+   waitingSection);
   const done=el('div','Loading 30-day history…');
   content.append(done);
   try{

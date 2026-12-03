@@ -15,6 +15,8 @@ class Node {
  cloneNode(){const copy=new Node(this.value);copy.append(...this.children.map(n=>n.cloneNode()));return copy;}
  get text(){return [this.value,...this.children.map(n=>n.text)].filter(Boolean).join(' ');}
  showModal(){}
+ focus(){this.focused=true;}
+ scrollIntoView(){this.scrolled=true;}
 }
 class Clock extends Date {
  constructor(...args){super(...(args.length?args:['2026-12-03T20:00:00Z']));}
@@ -43,6 +45,10 @@ test('weekly report shows and prints current returned projects with most recent 
  assert.doesNotMatch(content.text,/Filed Project/);
  const waiting=content.children.find(n=>n.children[0]?.value==='Returned / waiting (2)');
  assert.doesNotMatch(waiting.text,/Reopened Project/);
+ assert.equal(content.children[1].value,'Jump to Returned / waiting (2)');
+ content.children[1].listeners.click();
+ assert.equal(waiting.focused,true);
+ assert.equal(waiting.scrolled,true);
  assert.equal(print.disabled,true);
  print.listeners.click();
  assert.equal(printed.length,0);

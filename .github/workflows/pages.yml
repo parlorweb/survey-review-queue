@@ -21,7 +21,15 @@ jobs:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
       - run: npm test && node scripts/test-refresh.mjs
-      - run: mkdir -p dist && cp -R site/. dist/
+      - name: Stage site and version weekly report assets
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp -R site/. dist/
+          for asset in weekly-report.js weekly-report.css; do
+            version=$(sha256sum "dist/$asset" | cut -c1-12)
+            sed -i "s|"$asset"|"$asset?v=$version"|g" dist/index.html
+          done
       - name: Fetch and validate county status
         run: |
           set -o pipefail
