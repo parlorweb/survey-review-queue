@@ -372,12 +372,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  </div>
  <div class="grid">
   <section class="card" id="workingSection" aria-label="Working review queues">
-   <div id="attentionSection"><div class="panel-heading"><svg class="ico" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#i-tripod"/></svg><div><h2 id="queueHeading">Needs attention</h2><p>Timing and review stage · Earliest targets first</p></div></div>
-   <p id="count" class="small" role="status" hidden></p><p id="empty" class="empty"></p>
-   <div class="tablebox" id="tablebox" hidden><table><thead><tr><th scope="col">Plat, project/client, and surveyor</th><th scope="col">Target date</th><th scope="col">Timing and review stage</th></tr></thead><tbody id="queue"></tbody></table></div></div>
-   <details class="secondary-queue" id="laterSection"><summary>Active, later<span id="laterBadge" class="section-count"></span></summary><div class="secondary-body"><p id="laterCount" class="sr-only" role="status"></p><p id="laterEmpty" class="empty"></p><div class="tablebox" id="laterTablebox" hidden><table><thead><tr><th scope="col">Plat, project/client, and surveyor</th><th scope="col">Target date</th><th scope="col">Timing and review stage</th></tr></thead><tbody id="laterQueue"></tbody></table></div></div></details>
-   <details class="secondary-queue" id="checkSection"><summary>Needs a check<span id="checkBadge" class="section-count"></span></summary><div class="secondary-body"><p id="checkCount" class="sr-only" role="status"></p><p id="checkEmpty" class="empty"></p><div class="tablebox" id="checkTablebox" hidden><table><thead><tr><th scope="col">Plat, project/client, and surveyor</th><th scope="col">Target date</th><th scope="col">Timing and review stage</th></tr></thead><tbody id="checkQueue"></tbody></table></div></div></details>
-   <details class="secondary-queue" id="otherSection"><summary>No review clock<span id="otherBadge" class="section-count"></span></summary><div class="secondary-body"><p id="otherCount" class="sr-only" role="status"></p><p id="otherEmpty" class="empty"></p><div class="tablebox" id="otherTablebox" hidden><table><thead><tr><th scope="col">Plat, project/client, and surveyor</th><th scope="col">Target date</th><th scope="col">Timing and review stage</th></tr></thead><tbody id="otherQueue"></tbody></table></div></div></details>
+   <div id="attentionSection"><div class="panel-heading"><svg class="ico" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#i-tripod"/></svg><div><h2 id="queueHeading">Needs attention</h2><p>Earliest targets first</p></div><p id="count" class="queue-count" role="status" hidden></p></div>
+   <p id="empty" class="empty"></p>
+   <div class="tablebox" id="tablebox" hidden><table class="queue-table" role="table"><colgroup><col class="q-project"><col class="q-target"><col class="q-timing"><col class="q-stage"><col class="q-history"></colgroup><thead role="rowgroup"><tr role="row"><th scope="col">Project / Client<span class="sr-only">, plat number, and surveyor</span></th><th scope="col">Target date</th><th scope="col">Timing</th><th scope="col">Review stage</th><th scope="col"><span class="sr-only">Review history</span></th></tr></thead><tbody role="rowgroup" id="queue"></tbody></table></div></div>
+   <details class="secondary-queue" id="laterSection"><summary>Active, later<span id="laterBadge" class="section-count"></span></summary><div class="secondary-body"><p id="laterCount" class="sr-only" role="status"></p><p id="laterEmpty" class="empty"></p><div class="tablebox" id="laterTablebox" hidden><table class="queue-table" role="table"><colgroup><col class="q-project"><col class="q-target"><col class="q-timing"><col class="q-stage"><col class="q-history"></colgroup><thead role="rowgroup"><tr role="row"><th scope="col">Project / Client<span class="sr-only">, plat number, and surveyor</span></th><th scope="col">Target date</th><th scope="col">Timing</th><th scope="col">Review stage</th><th scope="col"><span class="sr-only">Review history</span></th></tr></thead><tbody role="rowgroup" id="laterQueue"></tbody></table></div></div></details>
+   <details class="secondary-queue" id="checkSection"><summary>Needs a check<span id="checkBadge" class="section-count"></span></summary><div class="secondary-body"><p id="checkCount" class="sr-only" role="status"></p><p id="checkEmpty" class="empty"></p><div class="tablebox" id="checkTablebox" hidden><table class="queue-table" role="table"><colgroup><col class="q-project"><col class="q-target"><col class="q-timing"><col class="q-stage"><col class="q-history"></colgroup><thead role="rowgroup"><tr role="row"><th scope="col">Project / Client<span class="sr-only">, plat number, and surveyor</span></th><th scope="col">Target date</th><th scope="col">Timing</th><th scope="col">Review stage</th><th scope="col"><span class="sr-only">Review history</span></th></tr></thead><tbody role="rowgroup" id="checkQueue"></tbody></table></div></div></details>
+   <details class="secondary-queue" id="otherSection"><summary>No review clock<span id="otherBadge" class="section-count"></span></summary><div class="secondary-body"><p id="otherCount" class="sr-only" role="status"></p><p id="otherEmpty" class="empty"></p><div class="tablebox" id="otherTablebox" hidden><table class="queue-table" role="table"><colgroup><col class="q-project"><col class="q-target"><col class="q-timing"><col class="q-stage"><col class="q-history"></colgroup><thead role="rowgroup"><tr role="row"><th scope="col">Project / Client<span class="sr-only">, plat number, and surveyor</span></th><th scope="col">Target date</th><th scope="col">Timing</th><th scope="col">Review stage</th><th scope="col"><span class="sr-only">Review history</span></th></tr></thead><tbody role="rowgroup" id="otherQueue"></tbody></table></div></div></details>
   </section>
   <details class="card secondary-queue returned-card" id="returnedSection" hidden>
    <summary>Returned / waiting <span id="returnedBadge" class="section-count">0</span></summary>
@@ -518,8 +518,9 @@ function renderGroup(prefix,items,emptyText,show,openOnSearch=false){
  if(!section||!queue)return;
  section.hidden=!working||!show;
  if(openOnSearch&&items.length&&section.tagName==='DETAILS')section.open=true;
- if(count)count.textContent=items.length+' record'+(items.length===1?'':'s')+' shown';
- const badge=$(prefix+'Badge');if(badge&&prefix!=='returned')badge.textContent=String(items.length);
+ const itemCount=items.filter(row=>row.className!=='history-row').length;
+ if(count)count.textContent=itemCount+' record'+(itemCount===1?'':'s')+' shown';
+ const badge=$(prefix+'Badge');if(badge&&prefix!=='returned')badge.textContent=String(itemCount);
  if(empty){empty.hidden=items.length>0;empty.textContent=emptyText;}
  if(table)table.hidden=items.length===0;
  queue.replaceChildren(...items);
@@ -544,48 +545,65 @@ function render(){
  $('empty').textContent=!working?'Waiting for the published county snapshot.':query||bucket!=='all'?'No reviews match this filter.':'Nothing overdue or due in the next 7 days.';
  $('tablebox').hidden=headerRows.length===0;
  $('count').hidden=!working;
- $('count').textContent=headerRows.length+(stageFilter?' matching reviews':' of '+rows.filter(r=>attention(r.state)).length+' deadlines shown');
- function projectCell(r,notes){
+ $('count').textContent=headerRows.length+(headerRows.length===1?' project':' projects');
+ function projectCell(r){
   const cell=el('td',null,'project-cell'),line=el('div',null,'project-line');
   const meta=el('div',null,'project-meta');
   line.append(el('span',r.client||r.plat,r.client?'project-name':'project-id'));
   if(r.client)meta.append(el('span',r.plat,'project-id'));
   meta.append(el('span',r.surveyor||'Surveyor not listed','project-surveyor'));
   cell.append(line,meta);
-  if(notes?.childNodes.length){const details=el('details',null,'row-history');details.append(el('summary','Review history / flags'+(r.issues?.length?' ('+r.issues.length+')':'')),notes);cell.append(details);}
   return cell;
  }
+ let historyId=0;
+ function queueCells(tr,...cells){
+  tr.setAttribute('role','row');
+  cells.forEach(cell=>cell.setAttribute('role','cell'));
+  tr.append(...cells);
+ }
  function workingRow(r){
-  const tr=el('tr',null),status=el('td',null,'timing-cell'),target=el('td',r.due===null?(r.tentative===null?'—':date(r.tentative)):date(r.due),'target-cell'),notes=el('div',null,'trace');
+  const tr=el('tr',null,'queue-row'),status=el('td',null,'timing-cell'),stage=el('td',null,'stage-cell'),toggle=el('td',null,'history-cell');
+  const target=el('td',r.due===null?(r.tentative===null?'—':date(r.tentative)):date(r.due),'target-cell'),notes=el('div',null,'trace');
   tr.dataset.state=r.state;
   const label=r.state==='overdue'?Math.abs(r.left)+'d late':r.state==='soon'?r.left+'d left':legend[r.state];
-  const badges=el('div',null,'timing-stack');
-  badges.append(el('span',label,'tag '+(r.state==='upcoming'?'active':r.state)));
-  if(r.stage)badges.append(el('span',stageLabels[r.stage],'stage-chip '+r.stage));
-  status.append(badges);
-  if(r.tentative!==null)target.append(el('small',' · tentative','muted'));
+  status.append(el('span',label,'tag '+(r.state==='upcoming'?'active':r.state)));
+  stage.append(r.stage?el('span',stageLabels[r.stage],'stage-chip '+r.stage):el('span','—','muted'));
+  if(r.tentative!==null)target.append(el('small','Tentative','muted'));
   if(r.start!==null)notes.append(el('small','Open receipt: '+date(r.start)));
   if(r.close)notes.append(el('small',(r.close.kind==='filed'?'Filed in source: ':'Return in source: ')+date(r.close.stamp)));
   if(r.latest)notes.append(el('small','Latest '+date(r.latest.stamp)+': '+r.latest.actions.join(' / ')));
   for(const text of [...r.issues,...r.notes])notes.append(el('small',text));
-  tr.append(projectCell(r,notes),target,status);return tr;
+  queueCells(tr,projectCell(r),target,status,stage,toggle);
+  if(!notes.childNodes.length)return [tr];
+  const details=el('tr',null,'history-row'), cell=el('td',null,'history-detail'), trigger=el('button',null,'history-toggle');
+  const id='queue-history-'+(++historyId);
+  details.hidden=true;details.setAttribute('id',id);cell.colSpan=5;cell.append(notes);queueCells(details,cell);
+  trigger.type='button';trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls',id);
+  trigger.setAttribute('aria-label','Review history and flags for '+(r.client||r.plat)+(r.issues.length?' ('+r.issues.length+' flags)':''));
+  trigger.addEventListener('click',()=>{details.hidden=!details.hidden;trigger.setAttribute('aria-expanded',String(!details.hidden));});
+  toggle.append(trigger);return [tr,details];
  }
- const warningRows=rejections.map(issue=>{const tr=el('tr',null),status=el('td',null,'timing-cell');tr.dataset.state='check';status.append(el('span','Needs a check','tag check'));tr.append(projectCell({plat:'Unassigned',client:issue}),el('td','—','target-cell'),status);return tr;});
- const bands={overdue:'Past due',due:'Due today',soon:'Coming due · Next 7 days',upcoming:'Later targets',check:'Needs a check',other:'No review clock'};
+ const warningRows=rejections.map(issue=>{
+  const tr=el('tr',null,'queue-row'),status=el('td',null,'timing-cell');tr.dataset.state='check';
+  status.append(el('span','Needs a check','tag check'));
+  queueCells(tr,projectCell({plat:'Unassigned',client:issue}),el('td','—','target-cell'),status,el('td','—','stage-cell muted'),el('td',null,'history-cell'));
+  return tr;
+ });
+ const bands={overdue:'Past due',due:'Due today',soon:'Coming due',upcoming:'Later targets',check:'Needs a check',other:'No review clock'};
  const entries=[];let lastBand=null;
  for(const r of headerRows){
   if(lastBand!==r.state){
    lastBand=r.state;
    const divider=el('tr',null,'queue-divider'), heading=el('th',bands[r.state]);
-   divider.dataset.group=r.state;heading.colSpan=3;divider.append(heading);entries.push(divider);
+   divider.dataset.group=r.state;divider.setAttribute('role','row');heading.colSpan=5;divider.append(heading);entries.push(divider);
   }
-  entries.push(workingRow(r));
+  entries.push(...workingRow(r));
  }
  $('queue').replaceChildren(...entries);
  const ownOther=!!$('otherSection'),none=query?'No records match this search.':'No records in this section.';
- renderGroup('later',visible.filter(r=>r.state==='upcoming').map(workingRow),none,['all','open','upcoming'].includes(bucket),!!query||bucket==='upcoming');
- renderGroup('check',[...visible.filter(r=>r.state==='check'||(!ownOther&&r.state==='other')).map(workingRow),...warningRows],none,['all','check','other'].includes(bucket),!!query||bucket==='check'||bucket==='other');
- if(ownOther)renderGroup('other',visible.filter(r=>r.state==='other').map(workingRow),none,['all','other'].includes(bucket),!!query||bucket==='other');
+ renderGroup('later',visible.filter(r=>r.state==='upcoming').flatMap(workingRow),none,['all','open','upcoming'].includes(bucket),!!query||bucket==='upcoming');
+ renderGroup('check',[...visible.filter(r=>r.state==='check'||(!ownOther&&r.state==='other')).flatMap(workingRow),...warningRows],none,['all','check','other'].includes(bucket),!!query||bucket==='check'||bucket==='other');
+ if(ownOther){const otherRows=visible.filter(r=>r.state==='other').flatMap(workingRow);renderGroup('other',otherRows,none,bucket==='other'||(bucket==='all'&&otherRows.length>0),!!query||bucket==='other');}
  const visibleReturned=returned.filter(row=>matchesQuery(row,query));
  renderGroup('returned',visibleReturned.map(r=>{
   const tr=el('tr',null),latest=el('td',null,'return-cell');tr.dataset.state='returned';

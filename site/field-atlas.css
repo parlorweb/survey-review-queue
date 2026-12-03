@@ -56,3 +56,63 @@ tr[data-state=soon]{--row:#497149}
 @media(max-width:680px){.atlas-mast .wrap{gap:8px}.atlas-brand{grid-template-columns:30px auto;gap:6px;font-size:.74rem}.atlas-brand svg{width:27px;height:27px}.atlas-brand small{font-size:.53rem;letter-spacing:.13em}.atlas-hero .wrap{min-height:107px}.atlas-hero::before{background:linear-gradient(90deg,#123d31 4%,#123d31ef 46%,#123d31a6),url("field-atlas-ridges.svg") center/cover}.atlas-north{display:none}.score{min-height:60px}.score strong{font-size:2.35rem}}
 @media(max-width:380px){.atlas-mast .today{display:none}.banner .refresh{padding-inline:8px}}
 @media print{body,.banner,.atlas-mast,.atlas-hero{background:white;color:#18231c}.atlas-hero::before,.atlas-north,.atlas-brand svg,.banner .refresh{display:none}.atlas-hero p,.atlas-brand small,.atlas-mast .today{color:#273b31}.atlas-hero .wrap{min-height:auto}}
+
+/* Compact queue: separate timing from workflow stage, with a row disclosure. */
+#workingSection{padding:0;border:0;background:transparent;box-shadow:none}
+#attentionSection{padding:clamp(9px,1vw,15px);min-width:0;border:1px solid #bcc7b9;border-radius:10px;background:#fffefa;box-shadow:0 3px 13px #233d2910}
+.panel-heading>div{display:flex;gap:clamp(8px,1.25vw,18px);align-items:baseline;flex-wrap:wrap}
+.panel-heading h2{font-size:clamp(1.4rem,2.45vw,2.05rem)}
+.panel-heading p{margin:0}
+.panel-heading>div>p{padding-inline-start:14px;border-inline-start:2px solid #c48b40}
+.panel-heading .queue-count{margin-inline-start:auto;white-space:nowrap;color:#243b30;padding-inline-end:4px}
+.queue-table{table-layout:fixed;color:#17291f}
+.queue-table col.q-project{width:50%}
+.queue-table col.q-target{width:15%}
+.queue-table col.q-timing{width:13%}
+.queue-table col.q-stage{width:calc(22% - 35px)}
+.queue-table col.q-history{width:35px}
+.queue-table thead{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;white-space:normal}
+.queue-table thead th{padding:5px 8px;background:#e4eadc;text-align:start;letter-spacing:.035em;text-transform:uppercase;font-size:.73rem;line-height:1.1}
+.queue-table thead th:first-child{padding-inline-start:17px;border-radius:5px 0 0 5px}
+.queue-table thead th:last-child{border-radius:0 5px 5px 0}
+.queue-table .queue-divider th{padding:4px 10px;border-radius:4px;border-top:5px solid #fffefa;line-height:1.12}
+.queue-table td{padding-block:5px;line-height:1.18}
+.queue-table .project-cell{width:auto}
+.queue-table .project-line{font-size:clamp(.95rem,1.23vw,1.12rem);line-height:1.13}
+.queue-table .project-meta{margin-top:2px;gap:0 .37rem}
+.queue-table .project-meta .project-id{font:650 .72rem/1.2 var(--mono)}
+.queue-table .project-surveyor{font-size:.75rem;color:#465e50}
+.queue-table .target-cell{font-size:.85rem;font-weight:650}
+.queue-table .target-cell small{display:block;font-size:.68rem}
+.queue-table .timing-cell{white-space:normal}
+.queue-table .tag{padding:4px 8px;font-size:.75rem;white-space:normal}
+.queue-table .stage-chip{padding:4px 8px;font-size:.75rem}
+.queue-table .history-cell{padding:0;text-align:center}
+.history-toggle{display:inline-grid;place-items:center;width:31px;height:32px;padding:0;border:0;border-radius:5px;color:#12382a;background:transparent}
+.history-toggle:hover,.history-toggle[aria-expanded=true]{background:#eaf0e5}
+.history-toggle:focus-visible{outline-offset:-2px}
+.history-toggle::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin-inline-start:-3px}
+.history-toggle[aria-expanded=true]::before{transform:rotate(135deg);margin:0 0 3px}
+.queue-table .history-detail{padding:8px 17px;background:#f3f6ef;border-bottom-color:#ccd7c8}
+.history-detail .trace{display:grid;gap:4px;color:#3a5545}
+.history-detail .trace small{font-size:.81rem;overflow-wrap:anywhere}
+.secondary-queue>summary,.returned-card>summary{padding:7px 13px;font:750 .98rem/1.15 var(--display)}
+.returned-card{box-shadow:none}
+.grid{gap:8px}
+@media(max-width:720px){
+ .panel-heading>div>p{display:none}
+ .queue-table,.queue-table tbody{display:block}
+ .queue-table colgroup{display:none}
+ .queue-table thead{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .queue-table .queue-divider,.queue-table .queue-divider th{display:block}
+ .queue-table .queue-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.95fr) minmax(0,1.35fr) 33px;border-bottom:1px solid var(--line);padding:5px 0}
+ .queue-table .queue-row td{display:block;min-width:0;border-bottom:0;padding:3px 4px;white-space:normal}
+ .queue-table .queue-row .project-cell{grid-area:1/1/2/4;padding-inline-start:12px}
+ .queue-table .queue-row .target-cell{grid-area:2/1/3/2;padding-inline-start:12px;align-self:center;font-size:.75rem}
+ .queue-table .queue-row .timing-cell{grid-area:2/2/3/3;align-self:center}
+ .queue-table .queue-row .stage-cell{grid-area:2/3/3/4;align-self:center}
+ .queue-table .queue-row .history-cell{grid-area:1/4/3/5;align-self:center;padding:0}
+ .queue-table .tag,.queue-table .stage-chip{padding:4px 5px;font-size:.68rem}
+ .queue-table .history-row,.queue-table .history-detail{display:block}
+}
+
