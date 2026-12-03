@@ -2,7 +2,7 @@
 
 A read-only dashboard derived from the county's public status page. It is not an official county website. Approximated 30-calendar-day office targets are not statutory deadlines. The private queue and Access are unchanged.
 
-This version does not accept manual imports and does not include owner/client names, payment information, private notes, credentials, or overrides. It includes the public record ID, recognized status, receipt date and surveyor where available. The workflow deploys generated snapshots as Pages artifacts, not Git commits. A failed import does not replace the last working deployment. A stale warning appears after 36 hours.
+This version does not accept manual imports. It includes the public record ID, recognized status, receipt date, surveyor and project/client label when present in the county's public Client Name column. The label is displayed and searchable alongside the record ID and surveyor. The snapshot excludes payment information, notes, credentials, and overrides. Do not add names from any private source. The workflow deploys generated snapshots as Pages artifacts, not Git commits. A failed import does not replace the last working deployment. A stale warning appears after 36 hours.
 
 ## Deploy on GitHub Pages
 

@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
-import json, re, sys
+import json, re, sys, unicodedata
 
 SOURCE = 'https://ext-web.yamhillcounty.gov/Roads/status.php'
 LABELS = ('plat #', 'action', 'receipt date', 'surveyor')
@@ -46,18 +46,34 @@ class StatusTable(HTMLParser):
             self.rows.append(self.row)
             self.row = None
 
+def client_name(value):
+    # Accept only the designated public client/project name cell, not contact details.
+    value = unicodedata.normalize('NFC', value)
+    if not value or len(value) > 120 or not any(c.isalpha() for c in value):
+        return ''
+    if re.search(r'(?<!\d)(?:\d[ ().-]*){7,}(?!\d)|\bwww\.|\bhttp', value, re.I):
+        return ''
+    allowed = " ,.'’&()-–/#+"
+    if not all(c.isalnum() or c in allowed or unicodedata.category(c).startswith('M') for c in value):
+        return ''
+    return value
+
 def snapshot(raw, now=None):
     parser = StatusTable()
     parser.feed(raw)
     data, problems = [], []
     cols = None
     width = 0
+    client_col = None
     for i,row in enumerate(parser.rows, 1):
         keys = [v.lower() for v in row]
         if all(keys.count(key) == 1 for key in LABELS):
             if cols is not None:
                 raise ValueError('Multiple status headers: refusing to publish')
             cols, width = [keys.index(key) for key in LABELS], len(row)
+            if keys.count("client name") > 1:
+                raise ValueError("Ambiguous client name header: refusing to publish")
+            client_col = keys.index("client name") if "client name" in keys else None
             continue
         if cols is None or not any(row):
             continue
@@ -74,7 +90,8 @@ def snapshot(raw, now=None):
             date = ''
         # Only public professional names; exclude phone numbers, email and free-form pasted text.
         surveyor = surveyor if len(surveyor) <= 80 and all(c.isalpha() or c in " ,.'’-&" for c in surveyor) else ''
-        data.append(dict(plat=plat,action=label,rawDate=date,surveyor=surveyor,line=i))
+        client = client_name(row[client_col]) if client_col is not None else ""
+        data.append(dict(plat=plat,action=label,rawDate=date,surveyor=surveyor,client=client,line=i))
     if cols is None or not data or len(data) > 10000 or len(problems) > max(3, len(data)//10):
         raise ValueError('Unexpected county response: refusing to replace the prior deployment')
     # Closed projects can be looked up at the county; don't republish their histories.

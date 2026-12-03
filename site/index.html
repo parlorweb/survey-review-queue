@@ -335,22 +335,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <button type="button" class="score" data-filter="returned" aria-pressed="false"><svg class="ico" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round"><use href="#i-layer"/></svg><strong id="nReturned">0</strong><span>Returned / waiting</span></button>
  </nav>
  <div class="controls">
-  <label for="search">Search all queues<input type="search" id="search" placeholder="Plat # or surveyor"></label>
+  <label for="search">Search all queues<input type="search" id="search" placeholder="Plat #, project/client, or surveyor"></label>
   <label for="bucket">Filter<select id="bucket"><option value="all">All queues</option><option value="overdue">Overdue</option><option value="due">Due today</option><option value="soon">Due in 7 days</option><option value="open">Active reviews</option><option value="check">Needs a check</option><option value="returned">Returned / waiting</option></select></label>
  </div>
  <div class="grid">
   <section class="card" id="workingSection" aria-label="Working review queues">
    <div id="attentionSection"><div class="panel-heading"><svg class="ico" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#i-tripod"/></svg><div><h2 id="queueHeading">Needs attention</h2><p>Overdue and coming due · Ordered by target date</p></div></div>
    <p id="count" class="small" role="status" hidden></p><p id="empty" class="empty"></p>
-   <div class="tablebox" id="tablebox" hidden><table><thead><tr><th scope="col">Project and surveyor</th><th scope="col">Target date</th><th scope="col">Timing</th></tr></thead><tbody id="queue"></tbody></table></div></div>
-   <details class="secondary-queue" id="laterSection"><summary>Active, later<span id="laterBadge" class="section-count"></span></summary><div class="secondary-body"><p id="laterCount" class="sr-only" role="status"></p><p id="laterEmpty" class="empty"></p><div class="tablebox" id="laterTablebox" hidden><table><thead><tr><th scope="col">Project and surveyor</th><th scope="col">Target date</th><th scope="col">Timing</th></tr></thead><tbody id="laterQueue"></tbody></table></div></div></details>
-   <details class="secondary-queue" id="checkSection"><summary>Needs a check<span id="checkBadge" class="section-count"></span></summary><div class="secondary-body"><p id="checkCount" class="sr-only" role="status"></p><p id="checkEmpty" class="empty"></p><div class="tablebox" id="checkTablebox" hidden><table><thead><tr><th scope="col">Project and surveyor</th><th scope="col">Target date</th><th scope="col">Timing</th></tr></thead><tbody id="checkQueue"></tbody></table></div></div></details>
-   <details class="secondary-queue" id="otherSection"><summary>No review clock<span id="otherBadge" class="section-count"></span></summary><div class="secondary-body"><p id="otherCount" class="sr-only" role="status"></p><p id="otherEmpty" class="empty"></p><div class="tablebox" id="otherTablebox" hidden><table><thead><tr><th scope="col">Project and surveyor</th><th scope="col">Target date</th><th scope="col">Timing</th></tr></thead><tbody id="otherQueue"></tbody></table></div></div></details>
+   <div class="tablebox" id="tablebox" hidden><table><thead><tr><th scope="col">Plat, project/client, and surveyor</th><th scope="col">Target date</th><th scope="col">Timing</th></tr></thead><tbody id="queue"></tbody></table></div></div>
+   <details class="secondary-queue" id="laterSection"><summary>Active, later<span id="laterBadge" class="section-count"></span></summary><div class="secondary-body"><p id="laterCount" class="sr-only" role="status"></p><p id="laterEmpty" class="empty"></p><div class="tablebox" id="laterTablebox" hidden><table><thead><tr><th scope="col">Plat, project/client, and surveyor</th><th scope="col">Target date</th><th scope="col">Timing</th></tr></thead><tbody id="laterQueue"></tbody></table></div></div></details>
+   <details class="secondary-queue" id="checkSection"><summary>Needs a check<span id="checkBadge" class="section-count"></span></summary><div class="secondary-body"><p id="checkCount" class="sr-only" role="status"></p><p id="checkEmpty" class="empty"></p><div class="tablebox" id="checkTablebox" hidden><table><thead><tr><th scope="col">Plat, project/client, and surveyor</th><th scope="col">Target date</th><th scope="col">Timing</th></tr></thead><tbody id="checkQueue"></tbody></table></div></div></details>
+   <details class="secondary-queue" id="otherSection"><summary>No review clock<span id="otherBadge" class="section-count"></span></summary><div class="secondary-body"><p id="otherCount" class="sr-only" role="status"></p><p id="otherEmpty" class="empty"></p><div class="tablebox" id="otherTablebox" hidden><table><thead><tr><th scope="col">Plat, project/client, and surveyor</th><th scope="col">Target date</th><th scope="col">Timing</th></tr></thead><tbody id="otherQueue"></tbody></table></div></div></details>
   </section>
   <section class="card" id="returnedSection" aria-labelledby="returnedHeading" hidden>
    <div class="panel-heading"><svg class="ico" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#i-return"/></svg><div><h2 id="returnedHeading">Returned / waiting</h2><p>Review sent back · No countdown</p></div><span id="returnedBadge" class="panel-count" aria-hidden="true">0</span></div>
    <p id="returnedCount" class="small" role="status"></p><p id="returnedEmpty" class="empty"></p>
-   <div class="tablebox" id="returnedTablebox" hidden><table><thead><tr><th scope="col">Project and surveyor</th><th scope="col">Return date and latest action</th></tr></thead><tbody id="returnedQueue"></tbody></table></div>
+   <div class="tablebox" id="returnedTablebox" hidden><table><thead><tr><th scope="col">Plat, project/client, and surveyor</th><th scope="col">Return date and latest action</th></tr></thead><tbody id="returnedQueue"></tbody></table></div>
   </section>
  </div>
  <div class="support">
@@ -466,7 +466,13 @@ const attention=s=>['overdue','due','soon'].includes(s);
 const selected=()=>$('bucket')?.value||focusBucket;
 function setBucket(bucket){focusBucket=bucket;const select=$('bucket');if(select)select.value=bucket;}
 function match(state,bucket){return bucket==='all'||bucket===state||(bucket==='open'&&open(state));}
-function matchesQuery(row,query){return !query||[row.plat,row.surveyor].some(value=>norm(value).includes(query));}
+const searchKey=value=>norm(value).normalize('NFKD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function matchesQuery(row,query){
+ if(!query)return true;
+ const tokens=searchKey(query).split(' ').filter(Boolean);
+ return [row.plat,row.client,row.surveyor].some(value=>norm(value).includes(query)||
+  (tokens.length>0&&tokens.every(token=>searchKey(value).includes(token))));
+}
 function renderGroup(prefix,items,emptyText,show,openOnSearch=false){
  const section=$(prefix+'Section'), count=$(prefix+'Count'), empty=$(prefix+'Empty'), table=$(prefix+'Tablebox'), queue=$(prefix+'Queue');
  if(!section||!queue)return;
