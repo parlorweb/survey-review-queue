@@ -30,11 +30,20 @@ const settle=()=>new Promise(resolve=>setImmediate(resolve));
 assert.equal(req[0].url,'./county-status.json');
 const first={fetchedAt:'2026-12-03T18:00:00Z',problems:[],data:[
  {plat:'202601p',action:'Review received digital',rawDate:'11-01-2026',client:'Oak Ridge',surveyor:'Jane Example',line:2},
- {plat:'202602p',action:'Review received physical',rawDate:'',client:'Hidden Creek',surveyor:'Alex Example',line:3}
+ {plat:'202602p',action:'Review received physical',rawDate:'',client:'Hidden Creek',surveyor:'Alex Example',line:3},
+ {plat:'202603p',action:'Review returned digital',rawDate:'11-30-2026',client:'Cedar Creek',surveyor:'Lee Example',line:5}
 ]};
 reply(0,first);await settle();
 assert.match(status(),/Scheduled snapshot.+10:00:00 AM Pacific/);
 assert.equal(metric('nOverdue'),'1');assert.equal(metric('nCheck'),'1');
+assert.match(html,/<th scope="col">Timing<\/th><th scope="col">Review stage<\/th>/);
+assert.match(html,/<th scope="col">Return date<\/th><th scope="col">Latest action<\/th>/);
+assert.ok(html.includes('field-atlas-wide.css'));
+const returned=tags.get('returnedQueue').childNodes[0].childNodes;
+assert.equal(returned.length,3);
+assert.match(markup(returned[0]),/Cedar Creek/);
+assert.equal(markup(returned[1]),'Nov 30, 2026');
+assert.equal(markup(returned[2]),'Review returned digital');
 let click=button.events.click();
 assert.equal(status(),'Checking county status…');assert.equal(button.disabled,true);
 assert.equal(req[1].url,checkURL);assert.equal(req[1].options.credentials,'omit');assert.equal(req[1].options.cache,'no-store');assert.equal(req[1].options.redirect,'error');
