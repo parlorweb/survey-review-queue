@@ -17,13 +17,19 @@
   part.append(list);return part;
  }
  const project=(r,detail='')=>({name:r.client||r.plat,detail:[r.client?r.plat:'',r.surveyor,r.stage?stageLabels[r.stage]:'',detail].filter(Boolean).join(' · ')});
+ let drawing=0;
  async function draw(){
+  const revision=++drawing;
+  print.disabled=true;
   const source=working,today=pacificDay();
   $('weeklyReportTitle').textContent='Weekly survey review report';
   content.replaceChildren();
   if(!source){content.append(el('p','No county results loaded yet. Check the county status and reopen the report.'));return;}
   const {results,rejected}=evaluate(source,today);
   const rows=workingRows(results);
+  const waiting=returnedRows(results).sort((a,b)=>b.latest.stamp-a.latest.stamp)
+   .map(r=>project(r,'Latest: '+r.latest.actions.join(' / ')+' ('+date(r.latest.stamp)+')'+
+    (r.latest.stamp!==r.close.stamp?' · Returned '+date(r.close.stamp):'')));
   const dateRows=state=>rows.filter(r=>r.state===state).map(r=>project(r,'Target '+date(r.due)));
   content.append(
    el('p','Queue as of '+displayTime(source.fetchedAt)+'. Includes all projects, regardless of current filters.','weekly-meta'),
@@ -33,7 +39,8 @@
    section('Needs a check',[
     ...rows.filter(r=>r.state==='check').map(r=>project(r,r.issues.join(' '))),
     ...rejected.map(issue=>({name:'Unassigned county row',detail:issue}))
-   ],'No reviews flagged for a check.'));
+   ],'No reviews flagged for a check.'),
+   section('Returned / waiting',waiting,'No returned reviews in the current county queue.'));
   const done=el('div','Loading 30-day history…');
   content.append(done);
   try{
@@ -50,11 +57,13 @@
    const started=pacificDay(new Date(history.startedAt));
    part.append(el('p','Off the county list on two scheduled checks at least three hours apart. This does not confirm filing. History starts '+date(started)+'; last checked '+displayTime(history.checkedAt)+'.'+(started>cutoff?' The full 30-day history is not available yet.':''),'weekly-meta'));
    done.replaceChildren(part);
-  }catch{done.replaceChildren(el('p','Completion history is unavailable right now. The deadline sections above still use the current queue.','weekly-meta'));}
+  }catch{done.replaceChildren(el('p','Completion history is unavailable right now. The sections above still use the current queue.','weekly-meta'));}
+  finally{if(revision===drawing)print.disabled=false;}
  }
  open.addEventListener('click',()=>{dialog.showModal();void draw();});
  close.addEventListener('click',()=>dialog.close());
  print.addEventListener('click',()=>{
+  if(print.disabled)return;
   const sheet=$('weeklyPrintSheet');
   sheet.replaceChildren(el('h1','Weekly survey review report'),content.cloneNode(true));
   document.body.classList.add('weekly-printing');

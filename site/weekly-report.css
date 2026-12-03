@@ -26,3 +26,5 @@ button.weekly-open:hover{background:#eef4e9}
  body.weekly-printing .weekly-group h3{border-bottom:1px solid #bbb}
 }
 
+
+.weekly-actions button:disabled{opacity:.55;cursor:wait}
