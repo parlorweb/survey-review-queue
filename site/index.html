@@ -335,6 +335,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 <link rel="stylesheet" href="field-atlas-wide.css">
 <link rel="stylesheet" href="weekly-report.css">
+<style>
+.atlas-county-mark{display:flex;align-items:center;flex:0 1 286px;min-width:0;margin-inline-end:auto;padding:5px 9px;border-radius:6px;background:#fffefa}
+.atlas-county-mark img{display:block;width:100%;height:auto}
+@media print{.atlas-county-mark{background:white;padding-inline:0}}
+</style>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
@@ -346,10 +351,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </svg>
 <header class="banner">
  <div class="atlas-mast"><div class="wrap">
-  <div class="atlas-brand">
-   <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="24" cy="24" r="14"/><path d="M24 2v16m0 12v16M2 24h16m12 0h16"/><circle cx="24" cy="24" r="2"/></svg>
-   <span>Yamhill County<small>Survey Operations</small></span>
-  </div>
+  <div class="atlas-county-mark"><img src="yamhill-county-logo.png" alt="Yamhill County, Oregon" width="1275" height="182"></div>
   <span id="today" class="today"></span>
   <button type="button" id="refresh" class="refresh" aria-label="Check latest county status"><svg class="ico" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#i-refresh"/></svg> Refresh</button>
  </div></div>
