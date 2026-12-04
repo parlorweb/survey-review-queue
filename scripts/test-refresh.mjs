@@ -113,10 +113,10 @@ assert.equal(metric('nOverdue'),'1','a mylar handoff does not restart or close a
 
 click=button.events.click();
 reply(6,{...first,fetchedAt:'2026-12-03T19:02:00Z',data:[
- named('202406p','Unrecognized review action','04-03-2024','Sample Parcel',10),
- named('202406p','Review returned digital','04-10-2024','Sample Parcel',11),
- named('202406p','Mylars to Planning','09-18-2024','Sample Parcel',12),
- named('202406p','Mylars to Assessors','07-27-2026','Sample Parcel',13),
+ named('990001p','Unrecognized review action','04-03-2024','Sample Parcel',10),
+ named('990001p','Review returned digital','04-10-2024','Sample Parcel',11),
+ named('990001p','Mylars to Planning','09-18-2024','Sample Parcel',12),
+ named('990001p','Mylars to Assessors','07-27-2026','Sample Parcel',13),
  named('202501p','Review received digital','11-01-2026','Open Review',14),
  named('202501p','Mylars to Assessors','12-02-2026','Open Review',15),
  named('202502p','Review returned digital','11-25-2026','Recent Flag',16),
@@ -134,3 +134,16 @@ bucket.value='check';bucket.events.change();
 assert.doesNotMatch(markup(tags.get('checkQueue')),/Sample Parcel/);
 assert.match(markup(tags.get('checkQueue')),/Recent Flag/);
 assert.match(markup(tags.get('checkQueue')),/Ambiguous Date/);
+
+bucket.value='all';bucket.events.change();
+assert.doesNotMatch(markup(tags.get('returnedQueue')),/Sample Parcel/,'a returned review with a handoff has one listing');
+assert.match(markup(tags.get('handoffQueue')),/Sample Parcel.*Waiting on Assessor.*Review returned Apr 10, 2024/);
+const activeModel=vm.runInContext('working',context);
+click=button.events.click();
+reply(7,{...activeModel,fetchedAt:'2026-12-03T19:03:00Z',data:[...activeModel.data,
+ named('990001p','Mylars submitted / paid','12-03-2026','Sample Parcel',22)
+]});
+await click;
+assert.doesNotMatch(markup(tags.get('checkQueue')),/Sample Parcel/,'later paperwork does not revive a historical flag');
+assert.doesNotMatch(markup(tags.get('handoffQueue')),/Sample Parcel/,'the old handoff is not shown as current');
+assert.match(markup(tags.get('returnedQueue')),/Sample Parcel.*Earlier handoff: Waiting on Assessor/);

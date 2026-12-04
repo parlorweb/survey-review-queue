@@ -28,7 +28,8 @@
   if(!source){content.append(el('p','No county results loaded yet. Check the county status and reopen the report.'));return;}
   const {results,rejected}=evaluate(source,today);
   const rows=workingRows(results);
-  const handoffs=handoffRows(results).map(r=>project(r,r.handoffs.map(key=>HANDOFF_LABELS[key]).join(' / ')+' ('+date(r.latest.stamp)+')'+historyText(r)));
+  const handoffs=handoffRows(results).map(r=>project(r,r.handoffs.map(key=>HANDOFF_LABELS[key]).join(' / ')+' ('+date(r.latest.stamp)+')'+
+   (r.close?.kind==='return'?' · Review returned '+date(r.close.stamp):'')+historyText(r)));
   const waiting=returnedRows(results).sort((a,b)=>b.latest.stamp-a.latest.stamp)
    .map(r=>project(r,'Latest: '+r.latest.actions.join(' / ')+' ('+date(r.latest.stamp)+')'+
     (r.latest.stamp!==r.close.stamp?' · Returned '+date(r.close.stamp):'')+historyText(r)));

@@ -498,7 +498,7 @@ function evaluate({data,problems},today){
    else if(kinds.has('route')&&!close)stage='routed';
    if(kinds.has('wrap')&&start!==null)note.add('Wrap-up status does not close the review without a recorded return.');
   }
-  const verifiedHandoff=start===null&&close?.kind==='return'&&latest?.stamp>=close.stamp&&latest.actions.some(handoffKey);
+  const verifiedHandoff=start===null&&close?.kind==='return'&&[...handoffDates.values()].some(stamp=>stamp>=close.stamp);
   const historicFlags=[];
   for(const flag of g.unknowns){
    if(verifiedHandoff&&flag.stamp<close.stamp)historicFlags.push(flag.text);
@@ -513,13 +513,14 @@ function evaluate({data,problems},today){
  return {results,rejected};
 }
 function workingRows(results){return results.filter(row=>row.state!=='closed');}
+const currentHandoffs=r=>[...new Set((r.latest?.actions??[]).map(handoffKey).filter(Boolean))];
 function returnedRows(results){
- return results.filter(row=>row.state==='closed'&&row.close?.kind==='return')
+ return results.filter(row=>row.state==='closed'&&row.close?.kind==='return'&&!currentHandoffs(row).length)
   .sort((a,b)=>b.close.stamp-a.close.stamp||a.plat.localeCompare(b.plat,'en-US',{numeric:true}));
 }
 function handoffRows(results){
- return results.filter(r=>r.close?.kind!=='filed'&&r.latest?.actions.some(handoffKey))
-  .map(r=>({...r,handoffs:[...new Set(r.latest.actions.map(handoffKey).filter(Boolean))]}))
+ return results.filter(r=>r.close?.kind!=='filed').map(r=>({...r,handoffs:currentHandoffs(r)}))
+  .filter(r=>r.handoffs.length)
   .sort((a,b)=>b.latest.stamp-a.latest.stamp||a.plat.localeCompare(b.plat,'en-US',{numeric:true}));
 }
 function priorHandoff(r){
@@ -640,11 +641,13 @@ function render(){
  renderGroup('later',visible.filter(r=>r.state==='upcoming').flatMap(workingRow),none,['all','open','upcoming'].includes(bucket),!!query||bucket==='upcoming');
  renderGroup('check',[...visible.filter(r=>r.state==='check'||(!ownOther&&r.state==='other')).flatMap(workingRow),...warningRows],none,['all','check','other'].includes(bucket),!!query||bucket==='check'||bucket==='other');
  if(ownOther){const otherRows=visible.filter(r=>r.state==='other').flatMap(workingRow);renderGroup('other',otherRows,none,bucket==='other'||(bucket==='all'&&otherRows.length>0),!!query||bucket==='other');}
- function appendFilingHistory(cell,r){
+ function appendFilingHistory(cell,r,showReturn=false){
   const previous=priorHandoff(r);
-  if(!previous&&!r.historicFlags.length)return;
+  const returned=showReturn&&r.close?.kind==='return'?date(r.close.stamp):'';
+  if(!previous&&!r.historicFlags.length&&!returned)return;
   const history=el('details',null,'filing-history');
   history.append(el('summary','Earlier history'));
+  if(returned)history.append(el('small','Review returned '+returned));
   if(previous)history.append(el('small','Earlier handoff: '+previous));
   for(const flag of r.historicFlags)history.append(el('small','Historical review flag: '+flag));
   cell.append(history);
@@ -661,7 +664,7 @@ function render(){
  renderGroup('handoff',matchingHandoffs.map(r=>{
   const tr=el('tr',null);
   const location=el('td',r.handoffs.map(key=>HANDOFF_LABELS[key]).join(' / '),'returned-action');
-  appendFilingHistory(location,r);
+  appendFilingHistory(location,r,true);
   tr.append(projectCell(r),el('td',date(r.latest.stamp),'returned-date'),location);
   return tr;
  }),query?'No mylar handoffs match this search.':handoffFilter?'No current projects marked “'+HANDOFF_LABELS[bucket]+'”.':'No current mylar handoffs.',handoffFilter||(bucket==='all'&&matchingHandoffs.length>0),!!query||handoffFilter);
