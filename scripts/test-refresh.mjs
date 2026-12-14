@@ -12,7 +12,7 @@ class Tag {
  removeAttribute(k){delete this.attrs[k];}
 }
 const tags=new Map([...html.matchAll(/<([a-z0-9]+)[^>]*\bid="([^"]+)"/g)].map(([,tag,id])=>[id,new Tag(tag)]));
-const filters=['overdue','soon','inreview','routed','check'].map(filter=>{const tag=new Tag('button');tag.dataset.filter=filter;return tag;});
+const filters=[...html.matchAll(/<button type="button" class="score" data-filter="([^"]+)"/g)].map(([,filter])=>{const tag=new Tag('button');tag.dataset.filter=filter;return tag;});
 const document={getElementById:id=>tags.get(id)??null,createElement:tag=>new Tag(tag),querySelectorAll:()=>filters};
 tags.get('bucket').value='all';
 class FrozenDate extends Date {constructor(...args){super(...(args.length?args:['2026-12-03T19:00:00Z']));}static now(){return +new FrozenDate();}}
@@ -93,6 +93,7 @@ click=button.events.click();
 reply(5,{...updated,fetchedAt:'2026-12-03T19:01:00Z',data:[...updated.data,
  named('202604p','Mylars to Planning','12-01-2026','Signed only by Planning',12),
  named('202605p','Mylars to Public Work','12-02-2026','Public Works handoff',13),
+ named('202605p','Mylars to Planning','12-02-2026','Public Works handoff',19),
  named('202601p','Mylars to Planning','12-03-2026','Oak Ridge',14),
  named('202606p','Mylars to Public Works','12-01-2026','Reopened later',15),
  named('202606p','Review received digital','12-02-2026','Reopened later',16),
@@ -101,13 +102,38 @@ reply(5,{...updated,fetchedAt:'2026-12-03T19:01:00Z',data:[...updated.data,
 ]});
 await click;
 const bucket=tags.get('bucket');
+const filingTab=filters.find(f=>f.dataset.filter==='filing-prep');
+assert.ok(filingTab,'Filing prep has a top filter');
+assert.match(html,/<option value="filing-prep">Filing prep<\/option>/);
+assert.equal(metric('nFilingPrep'),'3','count projects, not handoffs');
+filingTab.events.click();
+assert.equal(bucket.value,'filing-prep');
+assert.equal(filingTab.attrs['aria-pressed'],'true');
+assert.equal(tags.get('attentionSection').hidden,true);
+assert.equal(tags.get('workingSection').hidden,true);
+assert.equal(tags.get('returnedSection').hidden,true);
+assert.equal(tags.get('handoffSection').hidden,false);
+assert.equal(tags.get('handoffSection').open,true);
+assert.equal(metric('handoffBadge'),'3');
+assert.match(markup(tags.get('handoffQueue')),/202605p.*Mylars to Public Works \/ Mylars to Planning/);
+assert.doesNotMatch(markup(tags.get('handoffQueue')),/Filed later|Reopened later/);
+search.value='202605p';search.events.input();
+assert.equal(bucket.value,'filing-prep');
+assert.equal(metric('handoffBadge'),'1');
+assert.equal(metric('nFilingPrep'),'3','top count stays global while searching');
+search.value='';search.events.input();
+filingTab.events.click();
+assert.equal(bucket.value,'all');
+assert.equal(filingTab.attrs['aria-pressed'],'false');
+assert.equal(tags.get('attentionSection').hidden,false);
+assert.equal(tags.get('workingSection').hidden,false);
 bucket.value='mylar-public-works';bucket.events.change();
 assert.equal(tags.get('handoffSection').open,true);
 assert.equal(metric('handoffBadge'),'1');
 assert.match(markup(tags.get('handoffQueue')),/Public Works handoff.*Dec 2, 2026.*Mylars to Public Works/);
 assert.doesNotMatch(markup(tags.get('handoffQueue')),/Reopened later/);
 bucket.value='mylar-planning';bucket.events.change();
-assert.equal(metric('handoffBadge'),'2');
+assert.equal(metric('handoffBadge'),'3');
 assert.doesNotMatch(markup(tags.get('handoffQueue')),/Filed later/);
 assert.equal(metric('nOverdue'),'1','a mylar handoff does not restart or close an active clock');
 
