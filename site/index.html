@@ -4,6 +4,7 @@
 <meta name="color-scheme" content="light"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://survey-queue-county-check.bakedoriole1.chatgpt.site; font-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Survey Review Queue</title>
 <link rel="icon" href="./favicon.ico" type="image/x-icon">
+<link rel="stylesheet" href="./calendar.css?v=1">
 <style>
 :root{font:16px/1.42 Inter,system-ui,sans-serif;color:#101d26;background:#f7f4ed;--ink:#101d26;--quiet:#4e5e66;--line:#d9d8d0;--surface:#fffefa;--navy:#082838;--paper:#efebe1;--mono:"IBM Plex Mono",Consolas,monospace;--display:"Space Grotesk",Inter,system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}a{color:#075a61;text-underline-offset:3px}button,summary{cursor:pointer}button:disabled{opacity:.65;cursor:wait}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #147278;outline-offset:4px}[hidden]{display:none!important}
@@ -377,7 +378,27 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <button type="button" id="weeklyOpen" class="weekly-open">Weekly report</button>
   <label for="bucket">Filter<select id="bucket"><option value="all">All queues</option><option value="overdue">Past due</option><option value="due">Due today</option><option value="soon">Due in 7 days (incl. today)</option><option value="inreview">New / in review</option><option value="routed">With County Surveyor</option><option value="open">Active reviews</option><option value="check">Needs a check</option><option value="returned">Returned / waiting</option><option value="filing-prep">Filing prep</option><option value="mylar-planning">Mylars to Planning</option><option value="mylar-public-works">Mylars to Public Works</option><option value="mylar-assessor">Waiting on Assessor</option></select></label>
  </div>
- <div class="grid">
+ <div class="queue-viewbar" aria-label="Queue view">
+  <div class="queue-view-switch" role="group" aria-label="Choose queue view">
+   <button id="listViewButton" type="button" aria-pressed="true" aria-controls="queueListView">List</button>
+   <button id="calendarViewButton" type="button" aria-pressed="false" aria-controls="queueCalendarView">Calendar</button>
+  </div>
+  <span class="queue-view-caption">Office targets · Pacific time</span>
+ </div>
+ <section class="calendar-view" id="queueCalendarView" aria-label="Review target calendar" hidden>
+  <div class="calendar-heading">
+   <div><span class="calendar-eyebrow">Review schedule</span><h2 id="calendarRange">Upcoming 30 days</h2><p id="calendarSummary" role="status">Waiting for county data.</p></div>
+   <div class="calendar-nav" role="group" aria-label="Calendar date navigation">
+    <button id="calendarPrev" type="button" aria-label="Previous 30 days">‹</button><button id="calendarToday" type="button">Today</button><button id="calendarNext" type="button" aria-label="Next 30 days">›</button>
+   </div>
+  </div>
+  <p class="calendar-instructions">Select any project card to view its review history in the list.</p>
+  <div class="calendar-legend"><span class="calendar-key overdue">Past due</span><span class="calendar-key soon">Due in 7 days</span><span class="calendar-key future">Later target</span><span class="calendar-key routed">With County Surveyor</span></div>
+  <div id="calendarNotice" class="calendar-notice" hidden></div>
+  <div class="calendar-scroll" role="region" aria-label="30-day schedule, scroll horizontally" tabindex="0"><div id="calendarBoard" class="calendar-board"></div></div>
+  <div id="calendarLanes" class="calendar-lanes"></div>
+ </section>
+ <div class="grid" id="queueListView">
   <section class="card" id="workingSection" aria-label="Working review queues">
    <div id="attentionSection"><div class="panel-heading"><svg class="ico" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#i-tripod"/></svg><div><h2 id="queueHeading">Review deadlines</h2><p>Earliest targets first</p></div><p id="count" class="queue-count" role="status" hidden></p></div>
    <p id="empty" class="empty"></p>
@@ -676,6 +697,7 @@ function render(){
   return tr;
  }),query?'No mylar handoffs match this search.':handoffFilter?'No current projects marked “'+HANDOFF_LABELS[bucket]+'”.':'No current mylar handoffs.',filingView||(bucket==='all'&&matchingHandoffs.length>0),!!query||filingView);
  if(filingView&&$('handoffSection'))$('handoffSection').open=true;
+ if(typeof window.renderSurveyCalendar==='function')window.renderSurveyCalendar({model,visible,visibleReturned,matchingHandoffs,bucket,rejections});
  
 }
 function feedText(text,error=false){
@@ -739,4 +761,5 @@ async function loadScheduledSnapshot(){
 $('refresh').addEventListener('click',refreshCounty);
 render();void loadScheduledSnapshot();
 </script>
-<script src="weekly-report.js" defer></script></body></html>
+<script src="weekly-report.js" defer></script>
+<script src="./calendar.js?v=1" defer></script></body></html>

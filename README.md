@@ -21,3 +21,7 @@ Run `npm ci`, `npm test`, and `node scripts/test-refresh.mjs`. Copy `site/.` int
 ## Weekly report
 
 **Weekly report** opens a printable summary of past-due, due-today, due-soon and flagged reviews. Its rolling 30-day history is based on the scheduled county snapshots. An ID only enters the likely-completed section after it is absent from checks at least three hours apart; a reappearance removes that inference. Off-list does not mean verified filed. History starts when the ledger first runs and has no synthetic backfill. The workflow retains the minimal ID-and-time ledger in a rolling Actions artifact; public history contains only disappeared IDs and the first observed date. No client or surveyor names are retained in history.
+
+## Calendar view
+
+The List / Calendar control switches views of the same current county snapshot. The rolling 30-day calendar groups active office targets by date, keeps past-due reviews visible, and separates returned, filing-prep, and unverified projects with no firm target. Clicking a project opens that ID in the existing searchable list. Calendar assets use explicit version query strings; increment those in index.html when changing the assets.

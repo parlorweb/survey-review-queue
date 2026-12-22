@@ -179,3 +179,64 @@ await click;
 assert.doesNotMatch(markup(tags.get('checkQueue')),/Sample Parcel/,'later paperwork does not revive a historical flag');
 assert.doesNotMatch(markup(tags.get('handoffQueue')),/Sample Parcel/,'the old handoff is not shown as current');
 assert.match(markup(tags.get('returnedQueue')),/Sample Parcel.*Earlier handoff: Waiting on Assessor/);
+
+// Calendar is a separate view of the same model; test actual entry controls and refresh.
+const calendarJS=await readFile(new URL('../site/calendar.js',import.meta.url),'utf8');
+vm.runInContext(calendarJS,context);
+assert.equal(tags.get('listViewButton').attrs['aria-pressed'],undefined,'default is list before interaction');
+search.value='';bucket.value='all';bucket.events.change();
+click=button.events.click();
+reply(8,{...first,fetchedAt:'2026-12-03T19:04:00Z',data:[
+ named('991001p','Review received digital','10-20-2026','Old deadline',30),
+ named('991002p','Review received digital','11-03-2026','Today deadline',31),
+ named('991002p','Review to Co. Surveyor','11-25-2026','Today deadline',32),
+ named('991003p','Review received digital','11-15-2026','Future deadline',33),
+ named('991004p','Review received digital','11-15-2026','Returned project',34),
+ named('991004p','Review returned digital','11-30-2026','Returned project',35),
+ named('991005p','Mylars to Assessor','12-01-2026','Assessor project',36),
+ named('991006p','Review received digital','11-22-2026','Handoff with active clock',37),
+ named('991006p','Mylars to Planning','12-02-2026','Handoff with active clock',38),
+ named('991007p','Review received digital','','Unverified date',39)
+]});
+await click;
+const calBtn=tags.get('calendarViewButton'),listBtn=tags.get('listViewButton');
+calBtn.events.click();
+assert.equal(calBtn.attrs['aria-pressed'],'true');
+assert.equal(tags.get('queueListView').hidden,true);
+assert.equal(tags.get('queueCalendarView').hidden,false);
+assert.match(tags.get('calendarRange').textContent,/Dec 3 – Jan 1, 2027/);
+const calendarBoard=tags.get('calendarBoard'),calendarLanes=tags.get('calendarLanes');
+assert.equal(calendarBoard.childNodes.length,6,'overdue rail plus five week columns');
+assert.match(markup(calendarBoard),/Past due.*Old deadline.*Today deadline.*With County Surveyor.*Future deadline.*Handoff with active clock/);
+assert.doesNotMatch(markup(calendarBoard),/Returned project|Assessor project|Unverified date/);
+assert.match(markup(calendarLanes),/Needs a check.*991007p.*Review received digital \(date unverified\).*Returned \/ waiting.*Returned project.*Filing prep.*Assessor project/);
+assert.doesNotMatch(markup(calendarLanes),/Handoff with active clock/,'active due date prevents duplicate filing card');
+tags.get('calendarNext').events.click();
+assert.match(tags.get('calendarRange').textContent,/Jan 2 – Jan 31, 2027/);
+assert.doesNotMatch(markup(calendarBoard),/Today deadline|Future deadline/);
+assert.match(markup(calendarBoard),/Old deadline/,'overdue remains visible');
+tags.get('calendarToday').events.click();
+assert.match(markup(calendarBoard),/Today deadline/);
+bucket.value='returned';bucket.events.change();
+assert.doesNotMatch(markup(calendarBoard),/Old deadline|Future deadline/);
+assert.match(markup(calendarLanes),/Returned project/);
+assert.doesNotMatch(markup(calendarLanes),/Assessor project/);
+bucket.value='filing-prep';bucket.events.change();
+assert.match(markup(calendarBoard),/Handoff with active clock/);
+assert.match(markup(calendarLanes),/Assessor project/);
+assert.doesNotMatch(markup(calendarLanes),/Returned project/);
+bucket.value='all';bucket.events.change();
+search.value='Future deadline';search.events.input();
+assert.match(markup(calendarBoard),/Future deadline/);
+assert.doesNotMatch(markup(calendarBoard),/Old deadline|Today deadline/);
+assert.equal(metric('nOverdue'),'1','calendar search leaves global metrics intact');
+const findByText=(node,text)=>node.textContent===text?node:node.childNodes.map(n=>findByText(n,text)).find(Boolean);
+function findButton(node){if(node.tagName==='BUTTON')return node;return node.childNodes.map(findButton).find(Boolean);}
+const projectCard=findButton(calendarBoard);
+assert.ok(projectCard);
+projectCard.events.click();
+assert.equal(tags.get('queueListView').hidden,false);
+assert.equal(tags.get('queueCalendarView').hidden,true);
+assert.equal(listBtn.attrs['aria-pressed'],'true');
+assert.equal(search.value,'991003p');
+console.log('Calendar exercised: rolling weeks, overdue rail, stage, filters, search, no-clock lanes, navigation and return to list.');
