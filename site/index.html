@@ -3,6 +3,7 @@
 <head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://survey-queue-county-check.bakedoriole1.chatgpt.site; font-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Survey Review Queue</title>
+<link rel="icon" href="./favicon.ico" type="image/x-icon">
 <style>
 :root{font:16px/1.42 Inter,system-ui,sans-serif;color:#101d26;background:#f7f4ed;--ink:#101d26;--quiet:#4e5e66;--line:#d9d8d0;--surface:#fffefa;--navy:#082838;--paper:#efebe1;--mono:"IBM Plex Mono",Consolas,monospace;--display:"Space Grotesk",Inter,system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}a{color:#075a61;text-underline-offset:3px}button,summary{cursor:pointer}button:disabled{opacity:.65;cursor:wait}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #147278;outline-offset:4px}[hidden]{display:none!important}
@@ -398,11 +399,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    <div class="tablebox" id="handoffTablebox" role="region" aria-label="Filing prep table" tabindex="0" hidden><table class="queue-table returned-table"><colgroup><col><col class="q-target"><col class="q-action"></colgroup><thead><tr><th scope="col">Project / Client<span class="sr-only">, plat number, and surveyor</span></th><th scope="col">Handoff date</th><th scope="col">Current handoff</th></tr></thead><tbody id="handoffQueue"></tbody></table></div></div>
   </details>
  </div>
- <div class="support">
-  <details class="rules"><summary>How the office target is calculated</summary><p class="help">The target is the earliest open digital or physical receipt plus 30 calendar days. A return closes that round; a later receipt opens a new one. Routing and mylar steps do not restart or close a review. The public status page doesn’t identify whether a returned review is waiting for corrections or final mylar. Absence does not mean a plat was filed; check the <a href="https://ext-web.yamhillcounty.gov/surveysearch.php" target="_blank" rel="noopener noreferrer">recorded survey search</a> if needed. This is an office target, not a statutory deadline. The <a href="https://ext-web.yamhillcounty.gov/Roads/status.php">official county status page</a> is the source. This page uses scheduled snapshots and does not update Access.</p></details>
- </div>
+
 </main>
-<footer class="wrap footer"><span>Public read-only view · Not an official county website</span><span>Office review targets · Pacific Time</span></footer>
+<footer class="wrap footer"><span>Public read-only view · Not an official county website</span><span>Office targets, not statutory deadlines · Pacific Time</span></footer>
 <dialog id="weeklyReport" aria-labelledby="weeklyReportTitle">
  <div class="weekly-top"><h2 id="weeklyReportTitle">Weekly survey review report</h2>
  <div class="weekly-actions"><button type="button" id="weeklyPrint">Print / save as PDF</button><button type="button" id="weeklyClose" autofocus>Close</button></div></div>
