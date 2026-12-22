@@ -80,7 +80,7 @@ click=button.events.click();reply(4,{...updated,data:[]});await click;
 assert.match(status(),/Refresh failed.+11:00:03 AM Pacific/);assert.equal(metric('nCheck'),'1');
 filters[4].events.click();
 assert.equal(filters[4].attrs['aria-pressed'],'true');assert.equal(tags.get('checkSection').open,true);assert.equal(metric('checkBadge'),'1');
-assert.match(markup(tags.get('checkQueue')),/202602p/);
+assert.match(markup(tags.get('checkQueue')),/202602p.*Review received physical \(date unverified\)/);
 const search=tags.get('search');search.value='EXAMPLE Jane';search.events.input();
 assert.match(markup(tags.get('queue')),/Oak Ridge/);assert.doesNotMatch(markup(tags.get('checkQueue')),/202602p/);
 assert.equal(req.filter(x=>x.url==='./county-status.json').length,1);
@@ -148,9 +148,13 @@ reply(6,{...first,fetchedAt:'2026-12-03T19:02:00Z',data:[
  named('202502p','Review returned digital','11-25-2026','Recent Flag',16),
  named('202502p','Mylars to Assessors','11-27-2026','Recent Flag',17),
  named('202502p','Unrecognized review action','11-29-2026','Recent Flag',18),
- named('202503p','Review received digital','11-15-2026','Ambiguous Date',19),
- named('202503p','Review returned digital','11-15-2026','Ambiguous Date',20),
- named('202503p','Mylars to Assessors','11-16-2026','Ambiguous Date',21)
+ named('202503p','Review received digital','11-15-2026','Same-day handoff',19),
+ named('202503p','Review returned digital','11-15-2026','Same-day handoff',20),
+ named('202503p','Mylars to Assessors','11-16-2026','Same-day handoff',21),
+ named('202504p','Review to Co. Surveyor','11-13-2026','Same-day return',22),
+ named('202504p','Review received digital','11-01-2026','Same-day return',23),
+ named('202504p','Review returned digital','11-15-2026','Same-day return',24),
+ named('202504p','Review received digital','11-15-2026','Same-day return',25)
 ]});
 await click;
 bucket.value='mylar-assessor';bucket.events.change();
@@ -159,10 +163,12 @@ assert.equal(metric('nOverdue'),'1','assessor handoff does not stop an active re
 bucket.value='check';bucket.events.change();
 assert.doesNotMatch(markup(tags.get('checkQueue')),/Sample Parcel/);
 assert.match(markup(tags.get('checkQueue')),/Recent Flag/);
-assert.match(markup(tags.get('checkQueue')),/Ambiguous Date/);
+assert.doesNotMatch(markup(tags.get('checkQueue')),/Same-day handoff|Same-day return/);
+assert.match(markup(tags.get('checkQueue')),/Recent Flag.*Mylars to Assessors/);
 
 bucket.value='all';bucket.events.change();
-assert.doesNotMatch(markup(tags.get('returnedQueue')),/Sample Parcel/,'a returned review with a handoff has one listing');
+assert.doesNotMatch(markup(tags.get('returnedQueue')),/Sample Parcel|Same-day handoff/,'a returned review with a handoff has one listing');
+assert.match(markup(tags.get('returnedQueue')),/Same-day return.*Nov 15, 2026/);
 assert.match(markup(tags.get('handoffQueue')),/Sample Parcel.*Waiting on Assessor.*Review returned Apr 10, 2024/);
 const activeModel=vm.runInContext('working',context);
 click=button.events.click();

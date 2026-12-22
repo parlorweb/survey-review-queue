@@ -46,7 +46,7 @@
    section('Due today',dateRows('due'),'Nothing due today.'),
    section('Coming up in the next 7 days',dateRows('soon'),'Nothing coming due in the next 7 days.'),
    section('Needs a check',[
-    ...rows.filter(r=>r.state==='check').map(r=>project(r,r.issues.join(' '))),
+    ...rows.filter(r=>r.state==='check').map(r=>project(r,'Latest recorded: '+recordedStage(r)+' · '+r.issues.join(' '))),
     ...rejected.map(issue=>({name:'Unassigned county row',detail:issue}))
    ],'No reviews flagged for a check.'),
    waitingSection);

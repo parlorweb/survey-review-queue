@@ -31,7 +31,7 @@ tr[data-state=overdue] .project-cell::before,tr[data-state=due] .project-cell::b
 .project-meta{display:flex;flex-wrap:wrap;gap:0 .5rem;align-items:baseline;margin-top:3px;color:#495a62;font-size:.78rem;overflow-wrap:anywhere}
 .project-meta .project-id{font:650 .76rem var(--mono)}.project-meta .project-surveyor{margin:0}
 .stage-chip{display:inline-block;padding:3px 7px;border-radius:6px;font-size:.74rem;font-weight:730;line-height:1.22;white-space:normal}
-.stage-chip.inreview{background:#e4eefb;color:#244f80}.stage-chip.routed{background:#eee5f9;color:#5a3583}
+.recorded-stage{display:inline-block;color:#34564c;font-weight:650;font-size:.76rem;white-space:normal;overflow-wrap:anywhere}.stage-chip.inreview{background:#e4eefb;color:#244f80}.stage-chip.routed{background:#eee5f9;color:#5a3583}
 .timing-stack{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.timing-cell .tag{min-width:0}
 .queue-divider th{text-align:left;background:#f0eee6;padding:6px 10px;font:740 .77rem var(--display);color:#344750}
 .queue-divider[data-group=overdue] th{background:#f9ebe7;color:#8d301d}.queue-divider[data-group=due] th,.queue-divider[data-group=soon] th{background:#faf0de;color:#754709}
@@ -454,14 +454,14 @@ const legend={overdue:'Overdue',due:'Due today',soon:'Due soon',upcoming:'Active
 function evaluate({data,problems},today){
  const groups=new Map(), rejected=[];
  function group(plat){
-  const key=norm(plat);if(!groups.has(key))groups.set(key,{plat,events:[],issues:[],unknowns:[],metadata:{}});return groups.get(key);
+  const key=norm(plat);if(!groups.has(key))groups.set(key,{plat,events:[],issues:[],unknowns:[],undatedActions:[],metadata:{}});return groups.get(key);
  }
  for(const item of problems){
   if(item.plat)group(item.plat).issues.push('Row '+item.line+': '+item.text);else rejected.push('Row '+item.line+': '+item.text);
  }
  for(const r of data){
   const g=group(r.plat), kind=classify(r.action), stamp=toDay(r.rawDate);
-  if(stamp===null){g.issues.push('Row '+r.line+': '+(r.rawDate?'invalid date “'+r.rawDate+'”':'missing Receipt Date')+'.');continue;}
+  if(stamp===null){if(kind!=='unknown')g.undatedActions.push(r.action);g.issues.push('Row '+r.line+': '+(r.rawDate?'invalid date “'+r.rawDate+'”':'missing Receipt Date')+'.');continue;}
   if(stamp<=today)for(const field of ['client','surveyor']){
    const value=nameField(r[field]), prior=g.metadata[field];
    if(value&&(!prior||stamp>prior.stamp||(stamp===prior.stamp&&r.line<prior.line)))g.metadata[field]={value,stamp,line:r.line};
@@ -482,7 +482,8 @@ function evaluate({data,problems},today){
    const kinds=new Set(events.map(e=>e.kind)), received=kinds.has('receipt'),returned=kinds.has('return'),filed=kinds.has('filed');
    latest={stamp,actions:events.map(e=>e.action)};
    for(const e of events){const key=handoffKey(e.action);if(key)handoffDates.set(key,stamp);}
-   if(received&&(returned||filed)){issue.add(date(stamp)+': receipt and '+(filed?'filing':'return')+' share a date; sequence is unclear.');stage=null;continue;}
+   if(received&&filed){issue.add(date(stamp)+': receipt and filing share a date; sequence is unclear.');stage=null;continue;}
+   // County workflow: receipt precedes return when both are posted on the same day.
    if(received){
     if(close?.kind==='filed'){issue.add(date(stamp)+': receipt appears after Filed. Verify which record is current.');}
     else if(start===null){start=stamp;lastStart=stamp;close=null;stage='inreview';}else note.add('Repeat receipt on '+date(stamp)+' did not restart the active round.');
@@ -508,11 +509,17 @@ function evaluate({data,problems},today){
   }
   const due=start===null?null:start+30*DAY, left=due===null?null:Math.round((due-today)/DAY);
   const state=issue.size?'check':due!==null?(left<0?'overdue':left===0?'due':left<=7?'soon':'upcoming'):close?'closed':'other';
-  results.push({plat:g.plat,client:g.metadata.client?.value??'',surveyor:g.metadata.surveyor?.value??'',state,stage:state==='closed'?null:stage,start,lastStart,close,latest,handoffDates,historicFlags,tentative:state==='check'?due:null,due:state==='check'?null:due,left:state==='check'?null:left,issues:[...issue],notes:[...note]});
+  results.push({plat:g.plat,client:g.metadata.client?.value??'',surveyor:g.metadata.surveyor?.value??'',state,stage:state==='closed'?null:stage,start,lastStart,close,latest,undatedActions:[...new Set(g.undatedActions)],handoffDates,historicFlags,tentative:state==='check'?due:null,due:state==='check'?null:due,left:state==='check'?null:left,issues:[...issue],notes:[...note]});
  }
  const rank={overdue:0,due:1,soon:2,upcoming:3,check:4,closed:5,other:6};
  results.sort((a,b)=>rank[a.state]-rank[b.state]||(a.due??0)-(b.due??0)||a.plat.localeCompare(b.plat,'en-US',{numeric:true}));
  return {results,rejected};
+}
+function recordedStage(r){
+ const actions=r.latest?.actions??[];
+ if(actions.length)return actions.join(' / ');
+ if(r.undatedActions?.length)return r.undatedActions.join(' / ')+' (date unverified)';
+ return 'Status not verified';
 }
 function workingRows(results){return results.filter(row=>row.state!=='closed');}
 const currentHandoffs=r=>[...new Set((r.latest?.actions??[]).map(handoffKey).filter(Boolean))];
@@ -604,7 +611,7 @@ function render(){
   tr.dataset.state=r.state;
   const label=r.state==='overdue'?Math.abs(r.left)+'d late':r.state==='soon'?r.left+'d left':legend[r.state];
   status.append(el('span',label,'tag '+(r.state==='upcoming'?'active':r.state)));
-  stage.append(r.stage?el('span',stageLabels[r.stage],'stage-chip '+r.stage):el('span','—','muted'));
+  stage.append(r.stage&&r.state!=='check'?el('span',stageLabels[r.stage],'stage-chip '+r.stage):el('span',recordedStage(r),'recorded-stage'));
   if(r.tentative!==null)target.append(el('small','Tentative','muted'));
   if(r.start!==null)notes.append(el('small','Open receipt: '+date(r.start)));
   if(r.close)notes.append(el('small',(r.close.kind==='filed'?'Filed in source: ':'Return in source: ')+date(r.close.stamp)));
@@ -625,7 +632,7 @@ function render(){
  const warningRows=rejections.map(issue=>{
   const tr=el('tr',null,'queue-row'),status=el('td',null,'timing-cell');tr.dataset.state='check';
   status.append(el('span','Needs a check','tag check'));
-  queueCells(tr,projectCell({plat:'Unassigned',client:issue}),el('td','—','target-cell'),status,el('td','—','stage-cell muted'),el('td',null,'history-cell'));
+  queueCells(tr,projectCell({plat:'Unassigned',client:issue}),el('td','—','target-cell'),status,el('td','Status not verified','stage-cell muted'),el('td',null,'history-cell'));
   return tr;
  });
  const bands={overdue:'Past due',due:'Due today',soon:'Coming due',upcoming:'Later targets',check:'Needs a check',other:'No review clock'};
